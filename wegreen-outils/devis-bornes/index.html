@@ -2257,6 +2257,56 @@ window.WG_INFRA_PH={cover:'data:image/jpeg;base64,/9j/4AAQSkZJRgABAQEAYABgAAD/2w
     const IT = { fr: { title: p => `Infrastructure de recharge — ${p} place${p > 1 ? 's' : ''}`, chip: (p, t) => [`🅿️ ${p} place${p > 1 ? 's' : ''} préparée${p > 1 ? 's' : ''}`, `🗄️ ${t} tableau${t > 1 ? 'x' : ''} TD bornes`], stPl: 'places préparées', stTd: n => `tableau${n > 1 ? 'x' : ''} TD bornes`, row: ['Infrastructure', (p, t) => `Préparation de ${p} place${p > 1 ? 's' : ''} de recharge · ${t} tableau${t > 1 ? 'x' : ''} TD bornes`], ems: 'Supervision et gestion de la charge', intro: 'Nous préparons votre parking pour la recharge : alimentation depuis le compteur, tableaux dédiés aux bornes, chemins de câbles et protections. Chaque occupant pourra ensuite faire installer sa borne rapidement, sans nouveaux travaux lourds.' },
       nl: { title: p => `Laadinfrastructuur — ${p} parkeerplaats${p > 1 ? 'en' : ''}`, chip: (p, t) => [`🅿️ ${p} voorbereide parkeerplaats${p > 1 ? 'en' : ''}`, `🗄️ ${t} verdeelbord${t > 1 ? 'en' : ''} laadpalen`], stPl: 'voorbereide plaatsen', stTd: n => `verdeelbord${n > 1 ? 'en' : ''} laadpalen`, row: ['Infrastructuur', (p, t) => `Voorbereiding van ${p} laadplaats${p > 1 ? 'en' : ''} · ${t} verdeelbord${t > 1 ? 'en' : ''} laadpalen`], ems: 'Supervisie en laadbeheer', intro: 'Wij bereiden uw parking voor op het laden: voeding vanaf de meter, aparte verdeelborden voor de laadpalen, kabelgoten en beveiligingen. Elke bewoner kan daarna snel zijn laadpaal laten plaatsen, zonder nieuwe zware werken.' },
       en: { title: p => `Charging infrastructure — ${p} parking space${p > 1 ? 's' : ''}`, chip: (p, t) => [`🅿️ ${p} prepared space${p > 1 ? 's' : ''}`, `🗄️ ${t} charging distribution board${t > 1 ? 's' : ''}`], stPl: 'prepared spaces', stTd: n => `distribution board${n > 1 ? 's' : ''}`, row: ['Infrastructure', (p, t) => `Preparation of ${p} charging space${p > 1 ? 's' : ''} · ${t} distribution board${t > 1 ? 's' : ''}`], ems: 'Supervision and charge management', intro: 'We prepare your car park for charging: supply from the meter, dedicated distribution boards, cable trays and protection. Each occupant can then have a charger installed quickly, without new heavy works.' } }[lang];
+    // Infrastructure : titre, projet en bref et détail de ce qui est prévu (inclus / non inclus / option)
+    const needT = !S.tgbtIsTd, cl = num(S.infraCableLen) || 30;
+    const grdOn = !!(S.grdW && (S.grdW.tray.on || S.grdW.cable.on || S.grdW.trench.on || S.grdW.core.on));
+    const IX = {
+      fr: { title: p => `Infrastructure de recharge pour ${p} place${p > 1 ? 's' : ''}`, instH: 'Ce qui est prévu dans votre infrastructure.',
+        chips: (t, g) => [`🗄️ ${t} tableau${t > 1 ? 'x' : ''} TD bornes`].concat(g ? ['⚡ TGBT bornes dédié'] : []), stT: 'TGBT bornes supplémentaire', yes: 'Oui', no: 'Non',
+        r: { racc: ['Raccordement', 'Nouveau compteur dédié aux bornes (VMS). Les frais d\'étude et de placement du GRD sont à charge du client', 'Raccordement au tableau général (TGBT) existant du bâtiment'],
+          tgbt: ['TGBT bornes', 'Nouveau tableau général dédié aux bornes (protection générale et différentiel type B)', 'TGBT bornes et premier TD réunis dans un seul tableau'],
+          td: ['Tableaux TD bornes', (t, p) => `${t} tableau${t > 1 ? 'x' : ''} TD bornes, ${p} emplacement${p > 1 ? 's' : ''} prévu${p > 1 ? 's' : ''} pour les protections des places`],
+          cabT: ['Câblage entre les tableaux', 'Câbles d\'alimentation et câbles data entre le TGBT bornes et chaque TD bornes'],
+          tray: ['Chemins de câbles', 'Chemins de câbles dans le parking, le long des places'],
+          cabP: ['Câblage jusqu\'aux places', l => `Câble tiré du TD jusqu\'à chaque place (${l} m en moyenne)`, 'Câble du TD jusqu\'à la place non prévu : il sera posé lors de l\'installation de chaque borne'],
+          prot: ['Disjoncteur par place', 'Un disjoncteur posé pour chaque place', 'Emplacement réservé dans le TD : disjoncteur posé avec la borne'],
+          diff: ['Différentiel par place', 'Un différentiel 30 mA posé pour chaque place', 'Emplacement réservé dans le TD : différentiel posé avec la borne'],
+          lb: ['Load balancing', 'Répartition dynamique de la puissance disponible entre les places'], ems: ['EMS', 'Gestionnaire d\'énergie Eniris SmartgridOne (fait aussi le load balancing)'],
+          poe: ['Switch PoE', 'Switch réseau dans chaque TD'], gw: ['Gateway Modbus', 'Passerelle de supervision dans chaque TD'], ng: ['Routeur Netgate', 'Routeur et pare-feu du réseau des bornes'],
+          sol: ['Arrivée solaire', 'Protection de l\'arrivée des panneaux solaires dans le TGBT bornes'], urg: ['Arrêt d\'urgence', 'Bouton d\'arrêt d\'urgence qui coupe le TGBT bornes'], fire: ['Coupure incendie', 'Coupure des bornes par la centrale incendie'],
+          grd: ['Travaux pour le GRD', 'Chemin de câbles, câble, tranchée et/ou carottages demandés par le GRD'],
+          bor: ['Bornes de recharge', 'Non comprises : chiffrées séparément, à la demande de chaque occupant'] } },
+      nl: { title: p => `Laadinfrastructuur voor ${p} parkeerplaats${p > 1 ? 'en' : ''}`, instH: 'Wat voorzien is in uw infrastructuur.',
+        chips: (t, g) => [`🗄️ ${t} verdeelbord${t > 1 ? 'en' : ''} laadpalen`].concat(g ? ['⚡ Apart hoofdbord laadpalen'] : []), stT: 'extra hoofdbord laadpalen', yes: 'Ja', no: 'Nee',
+        r: { racc: ['Aansluiting', 'Nieuwe aparte meter voor de laadpalen (VMS). De studie- en plaatsingskosten van de netbeheerder zijn ten laste van de klant', 'Aansluiting op het bestaande hoofdbord van het gebouw'],
+          tgbt: ['Hoofdbord laadpalen', 'Nieuw apart hoofdbord voor de laadpalen (hoofdbeveiliging en type B-differentieel)', 'Hoofdbord en eerste verdeelbord samen in één bord'],
+          td: ['Verdeelborden laadpalen', (t, p) => `${t} verdeelbord${t > 1 ? 'en' : ''}, ${p} plaats${p > 1 ? 'en' : ''} voorzien voor de beveiligingen`],
+          cabT: ['Bekabeling tussen de borden', 'Voedings- en datakabels tussen het hoofdbord en elk verdeelbord'],
+          tray: ['Kabelgoten', 'Kabelgoten in de parking, langs de plaatsen'],
+          cabP: ['Bekabeling tot de plaatsen', l => `Kabel van het verdeelbord tot elke plaats (gemiddeld ${l} m)`, 'Kabel tot de plaats niet voorzien: wordt gelegd bij de plaatsing van elke laadpaal'],
+          prot: ['Automaat per plaats', 'Eén automaat per plaats geplaatst', 'Plaats voorzien in het verdeelbord: automaat geplaatst met de laadpaal'],
+          diff: ['Differentieel per plaats', 'Eén differentieel 30 mA per plaats geplaatst', 'Plaats voorzien in het verdeelbord: differentieel geplaatst met de laadpaal'],
+          lb: ['Load balancing', 'Dynamische verdeling van het vermogen tussen de plaatsen'], ems: ['EMS', 'Energiebeheerder Eniris SmartgridOne (doet ook de load balancing)'],
+          poe: ['PoE-switch', 'Netwerkswitch in elk verdeelbord'], gw: ['Modbus-gateway', 'Supervisiegateway in elk verdeelbord'], ng: ['Netgate-router', 'Router en firewall van het laadpalennetwerk'],
+          sol: ['Zonnepanelen', 'Beveiliging van de zonnepanelen in het hoofdbord laadpalen'], urg: ['Noodstop', 'Noodstopknop die het hoofdbord laadpalen uitschakelt'], fire: ['Brandonderbreking', 'Uitschakeling van de laadpalen door de brandcentrale'],
+          grd: ['Werken voor de netbeheerder', 'Kabelgoot, kabel, sleuf en/of kernboringen gevraagd door de netbeheerder'],
+          bor: ['Laadpalen', 'Niet inbegrepen: apart geprijsd, op vraag van elke bewoner'] } },
+      en: { title: p => `Charging infrastructure for ${p} parking space${p > 1 ? 's' : ''}`, instH: 'What is planned in your infrastructure.',
+        chips: (t, g) => [`🗄️ ${t} distribution board${t > 1 ? 's' : ''}`].concat(g ? ['⚡ Dedicated main charging board'] : []), stT: 'extra main charging board', yes: 'Yes', no: 'No',
+        r: { racc: ['Connection', 'New dedicated meter for the chargers (VMS). The grid operator\'s study and installation fees are borne by the client', 'Connection to the building\'s existing main switchboard'],
+          tgbt: ['Main charging board', 'New main board dedicated to the chargers (main protection and type B RCD)', 'Main board and first distribution board combined in one board'],
+          td: ['Distribution boards', (t, p) => `${t} distribution board${t > 1 ? 's' : ''}, ${p} slot${p > 1 ? 's' : ''} reserved for the space protections`],
+          cabT: ['Cabling between boards', 'Power and data cables between the main charging board and each distribution board'],
+          tray: ['Cable trays', 'Cable trays in the car park, along the spaces'],
+          cabP: ['Cabling to the spaces', l => `Cable from the board to each space (${l} m on average)`, 'Cable to the space not included: laid when each charger is installed'],
+          prot: ['Breaker per space', 'One breaker installed per space', 'Slot reserved in the board: breaker installed with the charger'],
+          diff: ['RCD per space', 'One 30 mA RCD installed per space', 'Slot reserved in the board: RCD installed with the charger'],
+          lb: ['Load balancing', 'Dynamic sharing of the available power between the spaces'], ems: ['EMS', 'Eniris SmartgridOne energy manager (also does load balancing)'],
+          poe: ['PoE switch', 'Network switch in each board'], gw: ['Modbus gateway', 'Supervision gateway in each board'], ng: ['Netgate router', 'Router and firewall for the charger network'],
+          sol: ['Solar supply', 'Protection of the solar supply in the main charging board'], urg: ['Emergency stop', 'Emergency stop button that cuts the main charging board'], fire: ['Fire cut-off', 'Chargers cut off by the fire alarm panel'],
+          grd: ['Works for the grid operator', 'Cable tray, cable, trench and/or core drilling requested by the grid operator'],
+          bor: ['Charging stations', 'Not included: priced separately, at the request of each occupant'] } },
+    }[lang];
     const hero = INF ? (GEN.cover || '') : (() => { for (const g of models) { const p = PHOTOS[g.m.id] || []; if (p[1]) return p[1]; } const g = models[0]; return g && (PHOTOS[g.m.id] || [])[0] || ''; })();
     let page = 0; const foot = () => `<div class="dv-foot"><img src="${LG.wegreen || ''}" alt="We Green"><span>We Green Energy SRL · Ikaroslaan 83, 1930 Zaventem · +32 2 476 00 76 · info@we-green.be · BE0719 954 388</span><span>${++page}</span></div>`;
     const P = [];
@@ -2264,8 +2314,8 @@ window.WG_INFRA_PH={cover:'data:image/jpeg;base64,/9j/4AAQSkZJRgABAQEAYABgAAD/2w
     P.push(`<section class="dv-page dv-cover"><div class="dv-hero" data-scene="0" style="background-image:url('${hero}')">
       <div class="dv-logo-card"><img src="${LG.wegreen_w || LG.wegreen || ''}" alt="We Green"></div>
       ${brands.length ? `<div class="dv-brand-card">${brands.map(b => { const u = LG[String(b).toLowerCase() + '_w'] || logo(b); return u ? `<img src="${u}" alt="${esc(b)}">` : ''; }).join('')}</div>` : ''}
-      <div class="dv-hero-t"><p class="dv-kick">${T.kick}${D.num ? ' · ' + esc(D.num) : ''}</p><h1>${esc(INF ? IT.title(places) : T.title(n, brands.join(' & ')))}</h1>
-        <div class="dv-chips">${(INF ? IT.chip(places, nTD).map(x => `<span class="dv-chip dk">${esc(x)}</span>`) : []).concat(models.map(g => `<span class="dv-chip dk">${g.qty} × ${esc(g.m.name)}</span>`)).join('')}</div></div></div>
+      <div class="dv-hero-t"><p class="dv-kick">${T.kick}${D.num ? ' · ' + esc(D.num) : ''}</p><h1>${esc(INF ? IX.title(places) : T.title(n, brands.join(' & ')))}</h1>
+        <div class="dv-chips">${(INF ? IX.chips(nTD, needT).map(x => `<span class="dv-chip dk">${esc(x)}</span>`) : []).concat(models.map(g => `<span class="dv-chip dk">${g.qty} × ${esc(g.m.name)}</span>`)).join('')}</div></div></div>
       <div class="dv-cover-body"><div>
         <div class="dv-lab">${T.for}</div><div class="dv-val">${esc(client)}${addr ? `<br><span style="font-weight:500;color:#6b7280">${esc(addr)}</span>` : ''}</div>
         <div class="dv-lab">${T.date}</div><div class="dv-val">${date}</div>
@@ -2282,7 +2332,7 @@ window.WG_INFRA_PH={cover:'data:image/jpeg;base64,/9j/4AAQSkZJRgABAQEAYABgAAD/2w
     P.push(`<section class="dv-page"><p class="dv-kick">01 — We Green Mobility</p><h2 class="dv-h">${T.h1}<small>${T.h1s}</small></h2>
       <div class="dv-pillars">${T.pil.map((p, k) => `<div class="dv-pillar">${dvIco(ico[k])}<div><h4>${p[0]}</h4><p>${p[1]}</p></div></div>`).join('')}</div>
       <div class="dv-sec"><p class="dv-kick">${T.brief}</p><div class="dv-stats">
-        ${INF ? `<div class="dv-stat"><b>${places}</b><span>${IT.stPl}</span></div><div class="dv-stat"><b>${nTD}</b><span>${IT.stTd(nTD)}</span></div><div class="dv-stat"><b>${(T.kw[S.infraConn || 'tri11'] || '').split(' ')[0]} kW</b><span>${T.stK}</span></div>`
+        ${INF ? `<div class="dv-stat"><b>${needT ? IX.yes : IX.no}</b><span>${IX.stT}</span></div><div class="dv-stat"><b>${nTD}</b><span>${IT.stTd(nTD)}</span></div><div class="dv-stat"><b>${(T.kw[S.infraConn || 'tri11'] || '').split(' ')[0]} kW</b><span>${T.stK}</span></div>`
         : `<div class="dv-stat"><b>${n}</b><span>${T.stB(n)}</span></div>
         <div class="dv-stat"><b>${models.reduce((s, g) => s + g.qty * (g.m.points || 1), 0)}</b><span>${T.stP(n)}</span></div>
         <div class="dv-stat"><b>${[...new Set(models.flatMap(g => [...g.conns]))].map(k => (T.kw[k] || '').split(' ')[0]).join(' / ')} kW</b><span>${T.stK}</span></div>`}
@@ -2313,8 +2363,30 @@ window.WG_INFRA_PH={cover:'data:image/jpeg;base64,/9j/4AAQSkZJRgABAQEAYABgAAD/2w
     // 4. Votre installation
     const trenchM = S.trench && S.trench.on ? S.trench.list.reduce((s, t) => s + num(t.len), 0) : 0;
     const ok = t => `<span class="dv-ok">${t}</span>`, no = t => `<span class="dv-no">${t}</span>`, SC = T.sc;
-    const scope = [
-      ...(INF ? [[IT.row[0], IT.row[1](places, nTD), ok(T.inc)]] : []),
+    // Infrastructure : chaque poste détaillé (inclus / non inclus / option), câblage entre tableaux séparé du câblage des places
+    const R = IX.r, ox = (on, a, b) => on ? ok(a) : no(b);
+    const scopeInf = INF ? [
+      [R.racc[0], S.vms.on ? R.racc[1] : R.racc[2], ok(T.inc)],
+      [R.tgbt[0], needT ? R.tgbt[1] : R.tgbt[2], ok(T.inc)],
+      [R.td[0], R.td[1](nTD, places), ok(T.inc)],
+      ...(needT || nTD > 1 ? [[R.cabT[0], R.cabT[1], ok(T.inc)]] : []),
+      [R.tray[0], R.tray[1], ok(T.inc)],
+      [R.cabP[0], S.infraCables ? R.cabP[1](cl) : R.cabP[2], ox(S.infraCables, T.inc, T.notInc)],
+      [R.prot[0], S.protAll ? R.prot[1] : R.prot[2], ox(S.protAll, T.inc, T.notInc)],
+      [R.diff[0], S.infraDiff ? R.diff[1] : R.diff[2], ox(S.infraDiff, T.inc, T.notInc)],
+      ...(S.infraEms ? [] : [[R.lb[0], R.lb[1], ox(S.lb, T.inc, T.optNo)]]),
+      [R.ems[0], R.ems[1], ox(S.infraEms, T.inc, T.optNo)],
+      [R.poe[0], R.poe[1], ox(S.infraPoe, T.inc, T.optNo)], [R.gw[0], R.gw[1], ox(S.infraGw, T.inc, T.optNo)], [R.ng[0], R.ng[1], ox(S.netgate, T.inc, T.optNo)],
+      ...(S.solar && S.solar.on ? [[R.sol[0], R.sol[1], ok(T.inc)]] : []),
+      [R.urg[0], R.urg[1], ox(S.emergency && S.emergency.on, T.inc, T.optNo)], [R.fire[0], R.fire[1], ox(S.fire && S.fire.on, T.inc, T.optNo)],
+      ...(grdOn ? [[R.grd[0], R.grd[1], ok(T.inc)]] : []),
+      [...T.sc.cert, S.certif ? ok(T.inc) : no(T.notInc)],
+      ...(S.earth ? [[T.sc.earth[0], T.sc.earth[1] + (num(S.earthExtra) > 0 ? T.sc.earthX(num(S.earthExtra)) : ''), ok(T.inc)]] : []),
+      ...(S.trench && S.trench.on ? [[...T.sc.tr, ok(T.inc)]] : []),
+      ...(models.length ? models.map(g => [T.sc.borne(g.qty), `${esc(g.m.name)} <span class="muted">· ${esc(g.m.brand)}</span>`, ok(g.qty + ' ' + T.pc)]) : [[R.bor[0], R.bor[1], no(T.notInc)]]),
+      ...S.supps.filter(s => s.desc).map(s => [T.sc.sup, esc(s.desc), ok(T.inc)]),
+    ] : null;
+    const scope = scopeInf || [
       ...models.map(g => [SC.borne(g.qty), `${esc(g.m.name)} <span class="muted">· ${esc(g.m.brand)}</span>`, ok(g.qty + ' ' + T.pc)]),
       ...(INF && !models.length ? [] : [[SC.ems, brands[0] === 'Smappee' ? SC.emsSm : esc(SC.emsX(B.app)), ok(T.inc)]]),
       [...SC.cab, ok(T.inc)],
@@ -2328,7 +2400,7 @@ window.WG_INFRA_PH={cover:'data:image/jpeg;base64,/9j/4AAQSkZJRgABAQEAYABgAAD/2w
       ...(INF ? [] : [[...SC.rfid, num(S.rfid) ? ok(num(S.rfid) + ' ' + T.pc) : no(T.optNo)], [...SC.cc, S.chargeCable && S.chargeCable.on ? ok(S.chargeCable.list.length + ' ' + T.pc) : no(T.optNo)]]),
       ...S.supps.filter(s => s.desc).map(s => [SC.sup, esc(s.desc), ok(T.inc)]),
     ];
-    P.push(`<section class="dv-page"><p class="dv-kick">${T.inst}</p><h2 class="dv-h">${T.instH}</h2>
+    P.push(`<section class="dv-page"><p class="dv-kick">${T.inst}</p><h2 class="dv-h">${INF ? IX.instH : T.instH}</h2>
       <p class="dv-p">${esc(INF ? IT.intro : BX.intro)}</p>
       <table class="dv-scope">${scope.map(r => `<tr><td>${r[0]}</td><td>${r[1]}</td><td>${r[2]}</td></tr>`).join('')}</table>
       <p class="dv-note">${T.note}</p>
