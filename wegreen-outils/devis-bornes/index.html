@@ -917,7 +917,41 @@ window.WG_INFRA_PH={cover:'data:image/jpeg;base64,/9j/4AAQSkZJRgABAQEAYABgAAD/2w
     grdW: { tray: { on: false, width: '100', len: 0 }, cable: { on: false, section: '16', len: 0 }, trench: { on: false, type: 'terre', len: 0, sleeve: true }, core: { on: false, n: 1 } },
   });
   let S;
-  try { S = Object.assign(fresh(), JSON.parse(localStorage.getItem(KEY)) || {}); } catch (e) { S = fresh(); }
+  // ---------- Offre par n° de SO (lien depuis Odoo : ?ref=S0xxxx) · base chantier WGE ----------
+  const WGE_URL = 'https://brodjywccrirlzplovxg.supabase.co', WGE_KEY = 'sb_publishable_T4Syy3Nq5mLK0yqOUNgtEg_od2WUXEY';
+  const URL_REF = (new URLSearchParams(location.search).get('ref') || '').trim().toUpperCase();
+  const WGE_H = { apikey: WGE_KEY, Authorization: 'Bearer ' + WGE_KEY };
+  let CLOUD_STATE = 'off', AUTO_IMPORT = false;
+  if (URL_REF) {
+    let row = null;
+    try { // lecture synchrone au chargement : l'offre doit etre prete avant le premier affichage
+      const x = new XMLHttpRequest();
+      x.open('GET', WGE_URL + '/rest/v1/devis_bornes?select=data&ref=eq.' + encodeURIComponent(URL_REF), false);
+      Object.entries(WGE_H).forEach(([k, v]) => x.setRequestHeader(k, v));
+      x.send(); if (x.status === 200) { row = (JSON.parse(x.responseText) || [])[0] || null; CLOUD_STATE = 'ok'; } else CLOUD_STATE = 'err';
+    } catch (e) { CLOUD_STATE = 'err'; }
+    let local = null; try { local = JSON.parse(localStorage.getItem(KEY + ':' + URL_REF)); } catch (e) {}
+    S = Object.assign(fresh(), (row && row.data) || local || {});
+    S.odoo = Object.assign({}, S.odoo || {}, { ref: URL_REF });
+    AUTO_IMPORT = !row && !local; // nouvelle offre : on importe le client depuis Odoo
+  } else {
+    try { S = Object.assign(fresh(), JSON.parse(localStorage.getItem(KEY)) || {}); } catch (e) { S = fresh(); }
+  }
+  let cloudT;
+  function cloudSave() {
+    const ref = ((S.odoo && S.odoo.ref) || '').trim().toUpperCase();
+    if (!ref) return;
+    clearTimeout(cloudT);
+    cloudT = setTimeout(async () => {
+      try {
+        const body = { ref, data: S, label: (S.client && S.client.name) || '', odoo_order_id: (S.odoo && S.odoo.id) || null, updated_by: (S.pm || null) };
+        const r = await fetch(WGE_URL + '/rest/v1/devis_bornes?on_conflict=ref', { method: 'POST',
+          headers: Object.assign({ 'Content-Type': 'application/json', Prefer: 'resolution=merge-duplicates,return=minimal' }, WGE_H), body: JSON.stringify(body) });
+        if (!r.ok) throw new Error(r.status);
+        $('#top-saved').textContent = '☁ Enregistré (' + ref + ')';
+      } catch (e) { $('#top-saved').textContent = '⚠ Non synchronisé, copie locale conservée'; }
+    }, 1200);
+  }
   // Migration : anciens modèles provisoires → bornes de la base ; nouveaux champs
   S.bornes.forEach(b => { if (!MODELS.find(m => m.id === b.model)) b.model = (MODELS[0] || {}).id; if (!b.conn) b.conn = 'tri11'; });
   S.infraBornes.forEach(b => { if (!byCode[b.model]) b.model = (MODELS[0] || {}).id; });
@@ -947,7 +981,8 @@ window.WG_INFRA_PH={cover:'data:image/jpeg;base64,/9j/4AAQSkZJRgABAQEAYABgAAD/2w
 
   let t;
   function save() {
-    try { localStorage.setItem(KEY, JSON.stringify(S)); $('#saved').textContent = '✓ Enregistré'; $('#top-saved').textContent = '✓ Enregistré'; } catch (e) { $('#saved').textContent = 'Erreur d\'enregistrement'; $('#top-saved').textContent = '⚠ Non enregistré'; }
+    cloudSave();
+    try { localStorage.setItem(URL_REF ? KEY + ':' + URL_REF : KEY, JSON.stringify(S)); $('#saved').textContent = '✓ Enregistré'; $('#top-saved').textContent = '✓ Enregistré'; } catch (e) { $('#saved').textContent = 'Erreur d\'enregistrement'; $('#top-saved').textContent = '⚠ Non enregistré'; }
     clearTimeout(t); t = setTimeout(() => $('#saved').textContent = '', 2000);
   }
   function changed() { save(); refresh(); }
@@ -3399,6 +3434,7 @@ window.WG_INFRA_PH={cover:'data:image/jpeg;base64,/9j/4AAQSkZJRgABAQEAYABgAAD/2w
   $('#odoo-ref').value = S.odoo.ref; $('#odoo-ent').value = S.odoo.entity; odooLink();
   $('#odoo-ref').oninput = () => { S.odoo.ref = $('#odoo-ref').value.trim().toUpperCase(); S.odoo.id = null; save(); odooLink(); };
   $('#odoo-ent').onchange = () => { S.odoo.entity = $('#odoo-ent').value; S.odoo.id = null; save(); odooLink(); };
+  if (AUTO_IMPORT) setTimeout(() => { const b = $('#odoo-import'); if (b) b.click(); }, 600);
   $('#odoo-import').onclick = async () => {
     const ref = (S.odoo.ref || '').trim(), msg = $('#odoo-msg'), b = $('#odoo-import');
     if (!ref) { msg.textContent = 'Indiquez la référence Odoo (ex. S05041).'; $('#odoo-ref').focus(); return; }
