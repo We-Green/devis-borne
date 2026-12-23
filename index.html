@@ -154,6 +154,19 @@
   .cbx-list > div.on, .cbx-list > div:hover { background: #ecfdf5; } .cbx-list > div.cur { font-weight: 600; color: #1B6B3A; }
   .c-hint { margin: -4px 0 8px; font-size: 11.5px; color: #6b7280; line-height: 1.35; }
   .undo-l { margin-left: 8px; padding: 2px 8px !important; min-height: 0 !important; } .undo-l:disabled { opacity: .3; cursor: default; }
+  .dv-scope.dv-det, .dv-scope.dv-cp { border-spacing: 0 3px; font-size: 8.6pt; } .dv-scope.dv-det td, .dv-scope.dv-cp td { padding: 6px 10px; } .dv-scope.dv-det td:first-child { width: 21%; } .dv-scope.dv-det td:nth-child(2) { width: 56%; }
+  .dv-scope.dv-det td:nth-child(3), .dv-scope.dv-det th { text-align: right; white-space: nowrap; } .dv-scope.dv-det th { font-size: 8pt; color: var(--mut); padding: 0 10px; font-weight: 600; }
+  .dv-scope.dv-det tr.tot td { background: var(--ink); color: #fff !important; }
+  .dv-scope.dv-xs { border-spacing: 0 2px; font-size: 7.8pt; } .dv-scope.dv-xs td { padding: 3px 9px; }
+  .pdf-pop { position: fixed; inset: 24px; z-index: 60; background: #fff; border-radius: 14px; box-shadow: 0 10px 40px rgba(0,0,0,.3); display: flex; overflow: hidden; }
+  .pdf-side { width: 320px; flex: none; padding: 18px; border-right: 1px solid var(--border); display: flex; flex-direction: column; gap: 10px; overflow: auto; }
+  .pdf-side h4 { margin: 0; } .pdf-view { flex: 1; overflow: auto; background: #e9e9e2; padding: 18px; }
+  .pdf-it { display: flex; gap: 10px; align-items: flex-start; border: 1px solid var(--border); border-radius: 10px; padding: 10px; cursor: pointer; }
+  .pdf-it.on { border-color: var(--lime); box-shadow: 0 0 0 2px var(--lime-soft); } .pdf-it input { margin-top: 3px; width: 18px; height: 18px; flex: none; }
+  .pdf-pop.busy .pdf-view, .pdf-pop.busy .pdf-list { opacity: .35; pointer-events: none; }
+  .dv-scope.dv-xs2 { border-spacing: 0 1px; font-size: 7.2pt; } .dv-scope.dv-xs2 td { padding: 2px 8px; line-height: 1.25; }
+  .vers button { white-space: nowrap; } .vers #vers-sel { max-width: 190px; } @media (max-width: 1180px) { .vers-lbl { display: none; } }
+  .vers-lbl { font-size: 13px; color: var(--muted); white-space: nowrap; }
   .vers { display: flex; gap: 8px; align-items: center; margin-left: auto; margin-right: 14px; } .vers select { max-width: 260px; }
   .info-btn { display: inline-flex; align-items: center; justify-content: center; width: 17px; height: 17px; margin-left: 6px; border-radius: 50%; border: 1px solid #9ca3af; background: #fff; color: #4b5563; font: 600 11px/1 Georgia, serif; font-style: italic; cursor: pointer; vertical-align: 1px; padding: 0; }
   .info-btn:hover { border-color: #1B6B3A; color: #1B6B3A; }
@@ -462,7 +475,7 @@
   </nav>
   <div class="side-foot">Bornes de recharge · We Green Energy<br><span id="side-dossier">Dossier : —</span></div>
 </aside>
-<div class="topbar"><div><div class="top-dos" id="top-dos">Dossier —</div><div class="top-title" id="top-title">Chantier</div></div><div class="vers"><select id="vers-sel" class="hidden" title="Version du devis"></select><button class="btn small" id="vers-dup" title="Garder ce devis et en créer une copie avec une autre borne">⧉ Dupliquer le devis</button><button class="btn small hidden" id="vers-del" title="Supprimer la version affichée">🗑</button></div><span class="top-saved" id="top-saved">✓ Enregistré</span></div>
+<div class="topbar"><div><div class="top-dos" id="top-dos">Dossier —</div><div class="top-title" id="top-title">Chantier</div></div><div class="vers"><label class="vers-lbl" for="vers-sel">Devis affiché</label><select id="vers-sel" title="Choisir le devis à afficher"></select><button class="btn small" id="vers-dup" title="Garder ce devis et en créer une copie avec une autre borne">⧉ Dupliquer le devis</button><button class="btn small hidden" id="vers-del" title="Supprimer la version affichée">🗑</button></div><span class="top-saved" id="top-saved">✓ Enregistré</span></div>
 
 <main id="view-outils" class="hidden"><iframe id="wt-iframe" title="Outils We Green"></iframe></main>
 
@@ -548,6 +561,7 @@
       <div class="rows" id="chargecables"></div>
       <button class="btn small" id="add-chargecable" style="margin-top:8px">+ Ajouter un câble</button>
     </div>
+    <div class="q" data-only="domestique"><div><span data-info="cpoDom">Facturation par un CPO</span><br><span class="tag">Inclus : + 100 € (activation, prix client) · 7,50 € HTVA / mois / borne</span></div><div class="ctrl"><div class="seg" data-yn="cpoDom"></div></div></div>
     <div class="q" data-only="domestique" data-if="isSmappee"><div><span data-info="solarSm">Arrivée solaire (production à mesurer)</span><br><span class="tag">Smappee : Kit Infinity + CT onduleur (même avec un compteur P1)</span></div><div class="ctrl"><div class="seg" data-yn="solar.on"></div></div></div>
     <div data-if="solarShow" data-only="domestique">
       <div class="q"><div>Onduleur</div><div class="ctrl"><div class="seg" data-seg="solar.phase"><button data-v="mono">Mono</button><button data-v="tri">Tri</button></div><div class="unit" style="width:120px"><input type="number" min="0" step="0.1" data-k="solar.kva" data-n data-req="Puissance onduleur"><span>kVA</span></div></div></div>
@@ -791,8 +805,8 @@
     <div class="f"><label>Validité</label><select data-dv="validity"><option value="2w">2 semaines</option><option value="1m">1 mois</option><option value="2m">2 mois</option></select></div>
     <div class="f"><label>Paiement</label><select data-dv="pay"><option value="50">50 % / 50 %</option><option value="20">20 % / 60 % / 20 %</option></select></div>
     <div class="f hidden" id="dv-part"><label>Devis affiché</label><select data-dv="part"><option value="infra">Infrastructure</option><option value="bornes">Bornes</option></select></div>
-    <button class="btn" id="dv-pdf" style="margin-left:auto">⬇️ Télécharger le PDF</button>
-    <button class="btn hidden" id="dv-pdf-b">⬇️ PDF bornes</button>
+    <div class="f"><label>Offre détaillée (prix par poste)</label><select data-dv="detail"><option value="0">Non</option><option value="1">Oui</option></select></div>
+    <button class="btn" id="dv-pdf" style="margin-left:auto">⬇️ Contrôler et télécharger…</button>
     <button class="btn small" id="dv-print">🖨️ Imprimer</button>
   </div>
   <div id="dv-doc"></div>
@@ -921,13 +935,18 @@ window.WG_INFRA_PH={cover:'data:image/jpeg;base64,/9j/4AAQSkZJRgABAQEAYABgAAD/2w
     vms: { on: false, amps: '63', dist: 0, pose: 'apparent' }, tgbtA: 0, tgbtDist: 0,
     departs: [], solar: { on: false, kva: 0, phase: 'tri' }, covers: 0, calc: { mult: 1.5, comm: 25, ov: {}, v: 2 }, emergency: { on: false, dist: 0 }, fire: { on: false, dist: 0 },
     solarExcess: false, tdCal: 0, clientKind: 'particulier', earthExtra: 0, tripKm: 0, infraCableLen: 30,
-    mid: false, trayLen: null, trayW: '200', calcV: 2,
+    mid: false, trayLen: null, trayW: '200', calcV: 2, qInt: 1, cpoDom: false,
     tgbtIsTd: false, tds: [{ place: 'int', places: 0, dist: 0, pose: 'apparent' }],
     protAll: false, passMeter: false, infraBornes: [], infraDiff: false, infraCables: false, infraConn: 'tri11', netgate: false, infraPoe: false, infraGw: false,
     grdW: { tray: { on: false, width: '100', len: 0 }, cable: { on: false, section: '16', len: 0 }, trench: { on: false, type: 'terre', len: 0, sleeve: true }, core: { on: false, n: 1 } },
   });
   // Offres enregistrées avant le chemin de câble unique (sans calcV) : calcV = 1 → ancien calcul Tertiaire / Infrastructure conservé (computeIndV1)
-  const hyd = st => { const s = Object.assign(fresh(), st || {}); if (st && st.calcV == null && (st.tds || []).some(t => t && parseFloat(t.places) > 0)) s.calcV = 1; return s; };
+  // Offres enregistrées avant les quantités entières (sans qInt) : quantités et prix conservés tels quels ; dblOld = poteau double choisi avec l'ancienne règle
+  const hyd = st => { const s = Object.assign(fresh(), st || {}), pl = !!st && (st.tds || []).some(t => t && parseFloat(t.places) > 0);
+    if (st && st.calcV == null && pl) s.calcV = 1;
+    if (st && st.qInt == null) { s.qInt = ((st.odoo && st.odoo.ref) || URL_REF) && (pl || (st.offerType || 'domestique') === 'domestique') ? 0 : 1;
+      s.dblOld = [...(st.bornes || []), ...(st.infraBornes || [])].some(b => b && b.mount === 'double') || (st.units || []).some(u => u && u.fix === 'double'); }
+    return s; };
   const isOld = () => S.offerType !== 'domestique' && S.calcV === 1;
   const onPole = v => v === 'pied' || v === 'poteau' || v === 'double'; // poteau simple (« pied » / « poteau ») ou double
   // Poteaux : plus de nombre saisi à la main → la fixation est choisie borne par borne (simple / double)
@@ -944,6 +963,7 @@ window.WG_INFRA_PH={cover:'data:image/jpeg;base64,/9j/4AAQSkZJRgABAQEAYABgAAD/2w
   // Versions du devis (dupliquer pour comparer des bornes) : { cur, list: [{ id, name, st }] } ; la version affichée est toujours dans KEY
   const VKEY = 'weg.bornes.versions.v1';
   let VERS = { cur: null, list: [] };
+  let PREVIEW = false; // aperçu / création de PDF d'une autre version : S est remplacé un moment, rien n'est enregistré
   let S;
   // ---------- Offre par n° de SO (lien depuis Odoo : ?ref=S0xxxx) · base chantier WGE ----------
   const WGE_URL = 'https://brodjywccrirlzplovxg.supabase.co', WGE_KEY = 'sb_publishable_T4Syy3Nq5mLK0yqOUNgtEg_od2WUXEY';
@@ -977,6 +997,7 @@ window.WG_INFRA_PH={cover:'data:image/jpeg;base64,/9j/4AAQSkZJRgABAQEAYABgAAD/2w
     if (!ref) return;
     clearTimeout(cloudT);
     cloudT = setTimeout(async () => {
+      if (PREVIEW) return cloudSave();
       try {
         if (CLOUD_LOCK) throw new Error('lecture impossible au chargement');
         const body = { ref, data: withVers(), label: (S.client && S.client.name) || '', odoo_order_id: (S.odoo && S.odoo.id) || null, updated_by: (S.pm || null) };
@@ -1016,6 +1037,7 @@ window.WG_INFRA_PH={cover:'data:image/jpeg;base64,/9j/4AAQSkZJRgABAQEAYABgAAD/2w
 
   let t;
   function save() {
+    if (PREVIEW) return;
     cloudSave();
     try { localStorage.setItem(URL_REF ? KEY + ':' + URL_REF : KEY, JSON.stringify(URL_REF ? withVers() : S)); $('#saved').textContent = '✓ Enregistré'; $('#top-saved').textContent = '✓ Enregistré'; } catch (e) { $('#saved').textContent = 'Erreur d\'enregistrement'; $('#top-saved').textContent = '⚠ Non enregistré'; }
     clearTimeout(t); t = setTimeout(() => $('#saved').textContent = '', 2000);
@@ -1075,25 +1097,30 @@ window.WG_INFRA_PH={cover:'data:image/jpeg;base64,/9j/4AAQSkZJRgABAQEAYABgAAD/2w
       q.oninput = () => { b.qty = Math.max(0, Math.round(num(q.value)));
         if (dom) { const others = S.bornes.reduce((s, x) => s + (x === b ? 0 : num(x.qty)), 0); if (others + b.qty > 3) { b.qty = Math.max(0, 3 - others); q.value = b.qty; ask('Domestique : 3 bornes maximum', 'Pour plus de 3 bornes, choisissez « Tertiaire / Industriel grand parking ».', 'OK', true); } }
         changed(); renderUnits(); $('#add-borne').disabled = dom && S.bornes.reduce((s, x) => s + num(x.qty), 0) >= 3; };
+      q.onblur = () => { if (b.mount === 'double') changed(); };
       r.querySelector('.x').onclick = () => { S.bornes.splice(i, 1); changed(); renderBornes(); renderUnits(); };
       $('#bornes').appendChild(r);
     });
     syncDouble();
     $('#add-borne').disabled = dom && S.bornes.reduce((s, x) => s + num(x.qty), 0) >= 3;
   }
-  // « Poteau double » possible seulement avec au moins 2 bornes de la même marque (sinon : option bloquée, retour au poteau simple)
+  // « Poteau double » : la quantité de la ligne décide (2, 4, 6… bornes) ; sinon option bloquée et retour au poteau simple
+  const pairOf = i => { let s = 0; for (const b of S.bornes) { const q = num(b.qty); if (i < s + q) { const j = s + ((i - s) ^ 1); return j < s + q ? j : -1; } s += q; } return -1; };
   function syncDouble() {
     const infra = S.offerType === 'infrastructure', rows = infra ? S.infraBornes : S.bornes, mod = id => MODELS.find(x => x.id === id), n = {};
     const okM = m => !!m && !m.base && !m.alfenDouble && ['Alfen', 'Smappee', 'Zaptec', 'Easee'].includes(m.brand);
     rows.forEach(b => { const m = mod(b.model); if (okM(m)) n[m.brand] = (n[m.brand] || 0) + num(infra ? b.clients : b.qty); });
-    const old = isOld(), can = m => !old && okM(m) && n[m.brand] >= 2, why = old ? 'Poteau double : pas disponible sur une offre créée avec l\'ancien calcul' : 'Poteau double : il faut au moins 2 bornes de la même marque';
+    const old = isOld(), can = b => { const m = mod(b.model), q = num(infra ? b.clients : b.qty); return !old && okM(m) && ((q >= 2 && q % 2 === 0) || (!!S.dblOld && n[m.brand] >= 2)); };
+    const why = b => old ? 'ancien calcul : non disponible' : okM(mod(b.model)) ? 'quantité paire : 2, 4, 6…' : 'non disponible pour cette borne';
     const sels = $$((infra ? '#infra-bornes' : '#bornes') + ' .row select[data-f="mount"]');
-    rows.forEach((b, i) => { const c = can(mod(b.model)); if (!c && b.mount === 'double') b.mount = 'pied';
-      const s = sels[i]; if (s) { const o = s.querySelector('[value="double"]'); o.disabled = !c; o.title = c ? '' : why; s.value = b.mount || 'mur'; } });
+    rows.forEach((b, i) => { const c = can(b), s = sels[i], a = document.activeElement, typing = !!s && a && a.type === 'number' && s.closest('.row').contains(a); // pendant la saisie de la quantité (ex. « 12 »), le choix n'est pas perdu
+      if (!c && b.mount === 'double' && !typing) b.mount = 'pied';
+      if (s) { const o = s.querySelector('[value="double"]'); o.disabled = !c; o.textContent = 'Poteau double' + (c ? '' : ` (${why(b)})`); s.value = b.mount || 'mur'; } });
     if (S.offerType !== 'domestique') return;
     const us = unitsList(), segs = $$('#units [data-u="fix"]');
-    us.forEach((m, i) => { const u = S.units[i], c = can(m); if (u && !c && u.fix === 'double') u.fix = 'poteau';
-      const sg = segs[i]; if (sg && u) sg.querySelectorAll('button').forEach(b => { b.classList.toggle('on', b.dataset.v === u.fix); if (b.dataset.v === 'double') { b.disabled = !c; b.style.opacity = c ? '' : '.35'; b.title = c ? '' : why; } }); });
+    const rowOf = []; S.bornes.forEach(b => { for (let k = 0; k < b.qty; k++) rowOf.push(b); });
+    us.forEach((m, i) => { const u = S.units[i], c = can(rowOf[i]), j = pairOf(i); if (u && u.fix === 'double' && (!c || (!S.dblOld && (j < 0 || (S.units[j] || {}).fix !== 'double')))) u.fix = 'poteau';
+      const sg = segs[i]; if (sg && u) sg.querySelectorAll('button').forEach(b => { b.classList.toggle('on', b.dataset.v === u.fix); if (b.dataset.v === 'double') { b.disabled = !c; b.style.opacity = c ? '' : '.35'; b.title = c ? '' : 'Poteau double : ' + why(rowOf[i]); } }); });
   }
   // Liste déroulante des bornes avec recherche intégrée (on tape dans la liste pour filtrer)
   function modelCombo(cur, onPick) {
@@ -1155,7 +1182,7 @@ window.WG_INFRA_PH={cover:'data:image/jpeg;base64,/9j/4AAQSkZJRgABAQEAYABgAAD/2w
         ${bur ? `<div class="q"><div>Longueur de câble TD bornes → borne *<br><span class="tag" data-tot>Total : ${fmtM(u.len)} m</span></div><div class="ctrl"><span class="lbl-in">Enterré</span><div class="unit" style="width:100px"><input type="number" min="0" step="0.5" data-l="lenE" data-req="Longueur câble borne ${i + 1}" data-sum><span>m</span></div><span class="lbl-in">Tubage</span><div class="unit" style="width:100px"><input type="number" min="0" step="0.5" data-l="lenA"><span>m</span></div></div></div>`
           : `<div class="q"><div>Longueur de câble entre le TD bornes et la borne *</div><div class="ctrl"><div class="unit"><input type="number" min="0" step="0.5" data-l="len" data-req="Longueur câble borne ${i + 1}"><span>m</span></div></div></div>`}
         ${bur ? `<div class="q sub"><div>Fourreau existant (client) ?${u.sleeve ? '' : `<br><span class="tag" data-gaine>Gaine rouge ajoutée : ${fmtM(u.lenE)} m — tranchée éventuelle dans le poste « Tranchées »</span>`}</div><div class="ctrl">${segHtml('sleeve', [['1', 'Oui'], ['0', 'Non']])}</div></div>` : ''}
-        <div class="q"><div>Fixation</div><div class="ctrl">${segHtml('fix', [['mur', 'Murale'], ['poteau', 'Poteau simple'], ['double', 'Poteau double']])}</div></div>
+        <div class="q"><div>Fixation<br><span class="tag">Poteau double : 2 bornes sur la même ligne, elles changent ensemble</span></div><div class="ctrl">${segHtml('fix', [['mur', 'Murale'], ['poteau', 'Poteau simple'], ['double', 'Poteau double']])}</div></div>
         <div class="q"><div>Emplacement</div><div class="ctrl">${segHtml('place', [['int', 'Intérieur'], ['ext', 'Extérieur']])}</div></div>`;
       box.querySelectorAll('input[data-l]').forEach(inp => {
         const k = inp.dataset.l; inp.value = u[k] || 0;
@@ -1168,7 +1195,9 @@ window.WG_INFRA_PH={cover:'data:image/jpeg;base64,/9j/4AAQSkZJRgABAQEAYABgAAD/2w
         const cur = key === 'sleeve' ? (u.sleeve ? '1' : '0') : u[key];
         seg.querySelectorAll('button').forEach(b => {
           b.classList.toggle('on', b.dataset.v === cur);
-          b.onclick = () => { u[key] = key === 'sleeve' ? b.dataset.v === '1' : b.dataset.v; changed(); renderUnits(); };
+          b.onclick = () => { const prev = u[key]; u[key] = key === 'sleeve' ? b.dataset.v === '1' : b.dataset.v;
+            if (key === 'fix' && (prev === 'double' || u.fix === 'double')) { const j = pairOf(i); if (j >= 0 && S.units[j]) S.units[j].fix = u.fix; }
+            changed(); renderUnits(); };
         });
       });
       $('#units').appendChild(box);
@@ -1655,6 +1684,7 @@ window.WG_INFRA_PH={cover:'data:image/jpeg;base64,/9j/4AAQSkZJRgABAQEAYABgAAD/2w
       tubeM += over; tubeCost += cost; tubeNotes.push(`Borne ${i + 1} (${tot} m) : ${parts.join(' + ')}`);
     });
     if (tubeM) L.push({ g: 'Main d\'œuvre', code: 'BOR-208', qty: tubeM, pr: Math.round(tubeCost / tubeM * 100) / 100, note: tubeNotes.join(' · ') + ' — paliers : 11-25 m 20 €, 26-50 m 15 €, > 50 m 13 €', notes: [] });
+    if (S.cpoDom && S.offerType === 'domestique') L.push({ g: 'Main d\'œuvre', code: 'BOR-062', label: 'Activation facturation CPO', pr: 100, m1: 1, u: 'forfait', qty: 1, note: 'Prix client, une fois par offre, sans marge', notes: [] });
     diversLine(L, add, isDom ? 'BOR-088' : 'BOR-089', GA, 1);
 
     return { L, W, n, I, cal, calAuto, h, days, extra, isDom, poles: PO };
@@ -2423,7 +2453,7 @@ window.WG_INFRA_PH={cover:'data:image/jpeg;base64,/9j/4AAQSkZJRgABAQEAYABgAAD/2w
   const GROUPS = ['Bornes', 'Load balancing / EMS', 'Accessoires', 'Tableau & protections', 'Câbles & pose', 'Data', 'Travaux GRD', 'Travaux', 'Main d\'œuvre', 'Suppléments'];
   function calcLines() {
     const r = S.offerType === 'domestique' ? computeDom() : isOld() ? computeIndOld() : computeInd();
-    const lines = r.L.map(l => { const a = art(l.code); return { key: l.g + '|' + l.code + (l.label ? '|' + l.label : ''), g: l.g, code: l.code, mo: l.mo, des: l.label ? 'Main d\'œuvre — ' + l.label : a.des, ref: a.ref || '', unit: a.unit || 'pc', qty: Math.round(l.qty * 100) / 100, price: l.pr != null ? l.pr : artPrice(a), note: l.note, det: l.det }; });
+    const lines = r.L.map(l => { const a = art(l.code); return { key: l.g + '|' + l.code + (l.label ? '|' + l.label : ''), g: l.g, code: l.code, mo: l.mo, des: l.label ? 'Main d\'œuvre — ' + l.label : a.des, ref: a.ref || '', unit: l.u || a.unit || 'pc', m1: l.m1, qty: S.qInt && !l.mo ? Math.ceil(Math.round(l.qty * 100) / 100) : Math.round(l.qty * 100) / 100, price: l.pr != null ? l.pr : artPrice(a), note: l.note, det: l.det }; });
     if (!S.calc.extra) S.calc.extra = {};
     GROUPS.forEach(g => (S.calc.extra[g] || []).forEach((x, i) => { const a = x.code && art(x.code); lines.push({ key: 'X|' + g + '|' + i, extra: { g, i }, g, code: a ? x.code : '', fromDb: !!a, des: a ? a.des : (x.des || ''), ref: a ? (a.ref || '') : '', unit: a ? (a.unit || 'pc') : (x.unit || 'pc'), qty: num(x.qty), price: a && x.price == null ? artPrice(a) : num(x.price), note: '', mult: x.mult }); }));
     S.supps.forEach((s, i) => { if (s.desc || num(s.price)) lines.push({ key: 'Suppléments|' + i, g: 'Suppléments', code: '', des: s.desc || 'Supplément', ref: '', unit: 'forfait', qty: 1, price: num(s.price), note: '' }); });
@@ -2432,7 +2462,7 @@ window.WG_INFRA_PH={cover:'data:image/jpeg;base64,/9j/4AAQSkZJRgABAQEAYABgAAD/2w
       const o = l.extra ? { mult: l.mult } : (S.calc.ov[l.key] || {});
       l.deleted = !l.extra && !!o.del;
       if (l.mo) { l.pU = o.p != null ? o.p : l.mo.p; l.dU = o.d != null ? o.d : l.mo.d; l.qty = l.mo.p * l.mo.d; }
-      l.qtyU = l.mo ? l.pU * l.dU : (o.qty != null ? o.qty : l.qty); l.priceU = o.price != null ? o.price : l.price; l.multU = o.mult != null ? o.mult : defMult;
+      l.qtyU = l.mo ? l.pU * l.dU : (o.qty != null ? o.qty : l.qty); l.priceU = o.price != null ? o.price : l.price; l.multU = o.mult != null ? o.mult : l.m1 || defMult;
       l.ov = o;
       l.buy = l.qtyU * l.priceU; l.sell = l.buy * l.multU;
     });
@@ -2456,7 +2486,7 @@ window.WG_INFRA_PH={cover:'data:image/jpeg;base64,/9j/4AAQSkZJRgABAQEAYABgAAD/2w
     const c = calcLines();
     $('#calc-margin').value = S.calc.mult; $('#calc-comm').value = S.calc.comm; $('#calc-tva').value = S.calc.tva || 'auto';
     const missingPrice = c.lines.filter(l => !l.priceU && l.g !== 'Suppléments').map(l => l.des);
-    const lowM = c.lines.some(l => l.multU < 1.4) || num(S.calc.mult) < 1.4;
+    const lowM = c.lines.some(l => l.multU < 1.4 && l.multU !== l.m1) || num(S.calc.mult) < 1.4;
     const W = c.r.W.concat(missingPrice.length ? ['Prix manquant dans la base : ' + missingPrice.join(', ')] : [], lowM ? ['Multiplicateur inférieur à ×1,4 : en dessous du minimum autorisé pour les PM.'] : []);
     $('#calc-warn').innerHTML = W.map(w => `<div class="alert warn" style="margin:0 0 8px">⚠ ${esc(w)}</div>`).join('')
       + (false ? `<div class="alert info" style="margin:0 0 12px">ℹ ${c.r.n} borne(s) · courant total ${String(c.r.I).replace('.', ',')} A par phase → calibre ${c.r.cal} A · main d'œuvre ${String(c.r.h).replace('.', ',')} h → ${String(c.r.days).replace('.', ',')} jour(s) × 2 pers.${c.r.extra ? ' + ' + String(c.r.extra).replace('.', ',') + ' j × 1 pers. (compliqué)' : ''}</div>` : '');
@@ -2466,7 +2496,7 @@ window.WG_INFRA_PH={cover:'data:image/jpeg;base64,/9j/4AAQSkZJRgABAQEAYABgAAD/2w
       const sb = ls.reduce((s, l) => s + l.buy, 0), ss = ls.reduce((s, l) => s + l.sell, 0);
       html += `<section class="card"><h2>${esc(g)}</h2><div class="calc-wrap"><table class="calc"><thead><tr><th>Code</th><th>Désignation</th><th>Référence</th><th class="n">Qté</th><th>Unité</th><th class="n">Prix d'achat</th><th class="n">Multipl.</th><th class="n">Prix de vente</th><th class="n">Total vente</th></tr></thead><tbody>`
         + ls.map(l => `<tr data-key="${esc(l.key)}"${l.extra ? ` data-g="${esc(l.extra.g)}" data-i="${l.extra.i}"` : ''}><td class="code"><button class="x" data-del title="Supprimer cet article">×</button>${l.extra && !l.fromDb ? '' : esc(l.code)}</td><td>${l.extra && !l.fromDb ? `<input type="text" data-f="des" value="${esc(l.des)}" placeholder="Description du supplément" style="width:100%;text-align:left">` : esc(l.des)}${l.note && !l.extra ? `<div class="note">${esc(l.note)}</div>` : ''}${l.det ? `<div class="mo-det">${l.det.map(d => d[1] == null ? `<div class="mo-tot">${esc(d[0])}</div>` : `<div><span>${esc(d[0])}</span><b>${String(Math.round(d[1] * 10) / 10).replace('.', ',')} h · ${eur(d[1] * l.price / 6)}</b></div>`).join('')}</div>` : ''}</td><td class="code">${esc(l.ref)}</td>
-          <td class="n">${l.mo ? `<input type="number" step="1" min="0" data-f="p" value="${l.pU}" class="${l.ov.p != null ? 'ov' : ''}" style="width:52px" title="Personnes"> pers. × <input type="number" step="0.5" min="0" data-f="d" value="${l.dU}" class="${l.ov.d != null ? 'ov' : ''}" style="width:60px" title="Jours"> j` : `<input type="number" step="0.5" data-f="qty" value="${l.qtyU}" class="${l.ov.qty != null ? 'ov' : ''}">`}</td><td>${l.mo ? 'jour / pers.' : esc(l.unit)}</td>
+          <td class="n">${l.mo ? `<input type="number" step="1" min="0" data-f="p" value="${l.pU}" class="${l.ov.p != null ? 'ov' : ''}" style="width:52px" title="Personnes"> pers. × <input type="number" step="0.5" min="0" data-f="d" value="${l.dU}" class="${l.ov.d != null ? 'ov' : ''}" style="width:60px" title="Jours"> j` : `<input type="number" step="${S.qInt ? 1 : 0.5}" data-f="qty" value="${l.qtyU}" class="${l.ov.qty != null ? 'ov' : ''}">`}</td><td>${l.mo ? 'jour / pers.' : esc(l.unit)}</td>
           <td class="n"><input type="number" step="0.01" data-f="price" value="${Math.round(l.priceU * 100) / 100}" class="${l.ov.price != null ? 'ov' : ''}"></td>
           <td class="n">× <input type="number" step="0.05" data-f="mult" value="${l.multU}" class="${l.ov.mult != null ? 'ov' : ''}" style="width:64px"></td>
           <td class="n">${eur(l.priceU * l.multU)}</td><td class="n"><b>${eur(l.sell)}</b><button class="btn small undo-l" data-undo title="Annuler la dernière modification de cette ligne"${canUndo(l) ? '' : ' disabled'}>↶</button></td></tr>`).join('')
@@ -2486,12 +2516,12 @@ window.WG_INFRA_PH={cover:'data:image/jpeg;base64,/9j/4AAQSkZJRgABAQEAYABgAAD/2w
       });
     });
     $('#calc-body').querySelectorAll('tr[data-g] input').forEach(inp => {
-      inp.onchange = () => { pushCalc(); const tr = inp.closest('tr'), x = S.calc.extra[tr.dataset.g][+tr.dataset.i], f = inp.dataset.f; (x.hist = x.hist || []).push(xCopy(x)); x[f] = f === 'des' ? inp.value : (inp.value === '' ? null : num(inp.value)); save(); renderCalc(); };
+      inp.onchange = () => { pushCalc(); const tr = inp.closest('tr'), x = S.calc.extra[tr.dataset.g][+tr.dataset.i], f = inp.dataset.f; (x.hist = x.hist || []).push(xCopy(x)); x[f] = f === 'des' ? inp.value : (inp.value === '' ? null : f === 'qty' && S.qInt ? Math.ceil(num(inp.value)) : num(inp.value)); save(); renderCalc(); };
     });
     $('#calc-body').querySelectorAll('tr[data-key]:not([data-g]) input').forEach(inp => {
       inp.onchange = () => {
         pushCalc(); const key = inp.closest('tr').dataset.key, f = inp.dataset.f; lineHist(key).push(JSON.stringify(S.calc.ov[key] || null));
-        S.calc.ov[key] = Object.assign({}, S.calc.ov[key], { [f]: inp.value === '' ? null : num(inp.value) });
+        S.calc.ov[key] = Object.assign({}, S.calc.ov[key], { [f]: inp.value === '' ? null : f === 'qty' && S.qInt ? Math.ceil(num(inp.value)) : num(inp.value) });
         save(); renderCalc();
       };
     });
@@ -2727,7 +2757,7 @@ window.WG_INFRA_PH={cover:'data:image/jpeg;base64,/9j/4AAQSkZJRgABAQEAYABgAAD/2w
   // anciennes valeurs (texte français) → codes
   const DV_PER = { '2 semaines': '2w', '1 mois': '1m', '2 mois': '2m', 'deux semaines': '2w', 'un mois': '1m', 'deux mois': '2m' };
   function renderDevis() {
-    const D = S.devis = Object.assign({ num: '', date: '', validity: '1m', tva: 'auto', pay: '50', delay: '2m', lang: '', part: 'infra' }, S.devis || {});
+    const D = S.devis = Object.assign({ num: '', date: '', validity: '1m', tva: 'auto', pay: '50', delay: '2m', lang: '', part: 'infra', detail: '0' }, S.devis || {});
     D.validity = DV_PER[D.validity] || D.validity; D.delay = '2m'; D.date = ''; D.num = ''; // date = aujourd'hui, début des travaux = deux mois
     D.tva = (S.calc && S.calc.tva) || 'auto'; // TVA choisie dans « Calcul du prix »
     const lang = dvLang(), T = DV_T[lang], BT = DV_BTXT[lang], LI = ['fr', 'nl', 'en'].indexOf(lang);
@@ -2736,9 +2766,8 @@ window.WG_INFRA_PH={cover:'data:image/jpeg;base64,/9j/4AAQSkZJRgABAQEAYABgAAD/2w
     // Infrastructure : deux devis séparés — l'infrastructure seule, ou les bornes à installer (prix « pendant les travaux »)
     const c = calcLines(), dd = dvData(), pied = dd.pied, two = dd.infra && dd.models.length > 0, BOR = two && D.part === 'bornes', INF = dd.infra && !BOR;
     const models = INF ? [] : dd.models, n = INF ? 0 : dd.n, brands = INF ? [] : dd.brands;
-    $('#dv-part').classList.toggle('hidden', !two); $('#dv-pdf-b').classList.toggle('hidden', !two);
-    if (!$('#dv-pdf').disabled) $('#dv-pdf').textContent = two ? '⬇️ PDF infrastructure' : '⬇️ Télécharger le PDF';
-    const cliP = BOR ? (c.r.clients || []).filter(x => x.qty > 0).map(x => { const m = (S.calc.cliMult || {})[x.name]; return { name: x.name.replace(/\s*\(retirée le [^)]*\)/i, '').replace(/ — sur poteau double$/, { fr: ' — sur poteau double', nl: ' — op dubbele sokkel', en: ' — on double pedestal' }[lang]).replace(/ — sur poteau$/, { fr: ' — sur poteau', nl: ' — op sokkel', en: ' — on pedestal' }[lang]), qty: x.qty, eu: x.qty * x.during * (m != null ? m : (num(S.calc.mult) || 1.5)) }; }) : [];
+    $('#dv-part').classList.toggle('hidden', !two);
+    const cliP = BOR ? (c.r.clients || []).filter(x => x.qty > 0).map(x => { const m = (S.calc.cliMult || {})[x.name]; return { name: x.name.replace(/\s*\(retirée le [^)]*\)/i, '').replace(/ — sur poteau double$/, { fr: ' — sur poteau double', nl: ' — op dubbele sokkel', en: ' — on double pedestal' }[lang]).replace(/ — sur poteau$/, { fr: ' — sur poteau', nl: ' — op sokkel', en: ' — on pedestal' }[lang]), raw: x, qty: x.qty, eu: x.qty * x.during * (m != null ? m : (num(S.calc.mult) || 1.5)) }; }) : [];
     const LG = window.WG_LOGOS || {}, logo = b => LG[String(b).toLowerCase()];
     const B = DV_BRAND[brands[0]] || DV_BRAND.Smappee, BX = BT[brands[0]] || BT.Smappee;
     const date = (D.date || new Date().toISOString().slice(0, 10)).split('-').reverse().join('/');
@@ -2865,6 +2894,9 @@ window.WG_INFRA_PH={cover:'data:image/jpeg;base64,/9j/4AAQSkZJRgABAQEAYABgAAD/2w
       en: ['MID meter', 'Additional MID meter per station in the board (each station also has its own)', 'MID meter already built into the station', 'Included in the board', 'Not included in the board'] }[lang];
     const midOn = S.mid && !(isOld() && S.offerType === 'infrastructure'); // l'ancien calcul infrastructure ne chiffre pas le MID
     const midRow = [MI[0], midOn ? MI[1] : MI[2], midOn ? ok(MI[3]) : no(MI[4])];
+    const OPT = { fr: 'En option', nl: 'In optie', en: 'Optional' }[lang];
+    const ccOn = !!(S.chargeCable && S.chargeCable.on && S.chargeCable.list.length), ccTxt = ccOn ? SC.cc[1] + ' · ' + S.chargeCable.list.map(x => `${num(x.qty || 1)} × ${lang === 'en' ? x.len : String(x.len).replace('.', ',')} m`).join(', ') : SC.cc[1] + (lang === 'en' ? ' · 5, 7.5 or 10 m' : lang === 'nl' ? ' · 5, 7,5 of 10 m' : ' · 5, 7,5 ou 10 m');
+    const CP = { fr: ['Facturation par un CPO', 'Robocharge facture les utilisateurs externes et vous reverse leurs consommations · 7,50 € HTVA / mois / borne'], nl: ['Facturatie via een CPO', 'Robocharge factureert externe gebruikers en stort hun verbruik aan u terug · 7,50 € excl. btw / maand / laadpaal'], en: ['Billing by a CPO', 'Robocharge bills external users and pays their consumption back to you · €7.50 excl. VAT / month / station'] }[lang];
     const scopeInf = INF ? [
       [R.racc[0], S.vms.on ? R.racc[1] : R.racc[2], ok(T.inc)],
       [R.tgbt[0], needT ? R.tgbt[1] : R.tgbt[2], ok(T.inc)],
@@ -2891,7 +2923,7 @@ window.WG_INFRA_PH={cover:'data:image/jpeg;base64,/9j/4AAQSkZJRgABAQEAYABgAAD/2w
     const scopeBor = BOR ? [
       ...models.map(g => [SC.borne(g.qty), `${esc(g.m.name)} <span class="muted">· ${esc(g.m.brand)}</span>`, ok(g.qty + ' ' + T.pc)]),
       [SC.cab[0], BT3[0], ok(T.inc)], [...SC.elec, ok(T.inc)], [...SC.ped, pied ? ok(T.inc) : no(T.opt)],
-      [BT3[1], BT3[2], no(T.notInc)], [...SC.cert, no(T.notInc)], [...SC.rfid, no(T.optNo)], [...SC.cc, no(T.optNo)],
+      [BT3[1], BT3[2], no(T.notInc)], [...SC.cert, no(T.notInc)], [...SC.rfid, no(T.optNo)], [...SC.cc, no(OPT)],
     ] : null;
     const scope = scopeInf || scopeBor || [
       ...models.map(g => [SC.borne(g.qty), `${esc(g.m.name)} <span class="muted">· ${esc(g.m.brand)}</span>`, ok(g.qty + ' ' + T.pc)]),
@@ -2905,12 +2937,51 @@ window.WG_INFRA_PH={cover:'data:image/jpeg;base64,/9j/4AAQSkZJRgABAQEAYABgAAD/2w
       ...(S.offerType === 'industriel' ? [midRow] : []),
       [...SC.lb, S.lb ? ok(T.inc) : no(T.optNo)],
       [...SC.emsr, (S.offerType === 'infrastructure' ? S.infraEms : S.ems) ? ok(T.inc) : no(T.optNo)],
-      ...(INF ? [] : [[...SC.rfid, num(S.rfid) ? ok(num(S.rfid) + ' ' + T.pc) : no(T.optNo)], [...SC.cc, S.chargeCable && S.chargeCable.on ? ok(S.chargeCable.list.length + ' ' + T.pc) : no(T.optNo)]]),
+      ...(INF ? [] : [[...SC.rfid, num(S.rfid) ? ok(num(S.rfid) + ' ' + T.pc) : no(T.optNo)], [SC.cc[0], ccTxt, ccOn ? ok(T.inc) : no(OPT)]]),
+      ...(S.offerType === 'domestique' ? [[CP[0], CP[1], S.cpoDom ? ok(T.inc) : no(T.notInc)]] : []),
       ...S.supps.filter(s => s.desc).map(s => [SC.sup, esc(s.desc), ok(T.inc)]),
     ];
+    // Offre détaillée : prix client HTVA par poste (commission répartie dans les postes, main d'œuvre à part) ; la somme = total du devis
+    const DET = D.detail === '1', dt = { fr: ['Prix HTVA', 'Main d\'œuvre', 'Installation et mise en service par nos équipes, déplacement compris', 'Autre matériel', 'Petit matériel et accessoires d\'installation'], nl: ['Prijs excl. btw', 'Werkuren', 'Installatie en indienststelling door onze ploegen, verplaatsing inbegrepen', 'Ander materiaal', 'Klein materiaal en installatietoebehoren'], en: ['Price excl. VAT', 'Labour', 'Installation and commissioning by our teams, travel included', 'Other equipment', 'Small equipment and installation accessories'] }[lang];
+    if (DET) {
+      const amt = new Map(), isOn = r => /dv-ok/.test(r[2]), put = (r, v) => amt.set(r, (amt.get(r) || 0) + v), MOR = [dt[1], dt[2], ok(T.inc)], OTH = [dt[3], dt[4], ok(T.inc)], GRDR = [R.grd[0], R.grd[1], ok(T.inc)];
+      const to = (labels, v) => { for (const n0 of labels) { const r = scope.find(x => x[0] === n0 && isOn(x)); if (r) return put(r, v); } put(OTH, v); };
+      if (BOR) cliP.forEach(x => { const mt = x.eu * x.raw.mat / (x.raw.during || 1), g = models.findIndex(m => m.m.id === x.raw.model || String(x.raw.name).replace(/\s*\(retirée le [^)]*\)/i, '').startsWith(m.m.name)); put(scope[Math.max(0, g)], mt); put(MOR, x.eu - mt); });
+      else {
+        const pct = c.sell > c.buy ? num(S.calc.comm) / 100 : 0, supR = {};
+        c.lines.forEach(l => {
+          const v = l.sell + (l.sell - l.buy) * pct, k = l.code || '', g = l.g; if (!v) return;
+          if (g === 'Suppléments') { const nm = esc(l.des); let r = scope.find(x => x[0] === SC.sup && x[1] === nm) || supR[nm]; if (!r) r = supR[nm] = [SC.sup, nm, ok(T.inc)]; if (!scope.includes(r)) scope.push(r); return put(r, v); }
+          if (l.m1) return to([CP[0]], v);
+          if (g === 'Main d\'œuvre' || /^BOR-21[01]$/.test(k)) return put(MOR, v);
+          if (g === 'Travaux GRD') { if (!scope.some(x => x[0] === R.grd[0])) scope.push(GRDR); return to([R.grd[0]], v); }
+          if (/^BOR-(203|204|094)$/.test(k)) return to([SC.cert[0]], v);
+          if (/^BOR-(086|205)$/.test(k)) return to([SC.earth[0]], v);
+          if (/^DATA-00[12]$/.test(k)) return to([MI[0], SC.elec[0], R.td[0]], v);
+          if (/^GRD-02[456]$/.test(k)) return to([SC.tr[0], SC.cab[0], R.cabT[0], R.td[0]], v);
+          if (INF) {
+            if (g === 'Load balancing / EMS') return to([R.ems[0], R.lb[0], R.td[0]], v);
+            if (g === 'Data') return to([k === 'DATA-003' ? R.gw[0] : k === 'DATA-004' ? R.ng[0] : /^DATA-00[79]$/.test(k) ? R.poe[0] : '', R.cabT[0], R.td[0]], v);
+            if (g === 'Câbles & pose') return to(/^(TUB-0(1[1-9]|2[0-478]|3[7-9]|4[0-2])|GRD-014)$/.test(k) ? [R.tray[0]] : /→ places/.test(l.note || '') && !/TGBT/.test(l.note) ? [R.cabP[0], R.cabT[0], R.tray[0]] : [R.cabT[0], R.cabP[0], R.tray[0]], v);
+            return to([R.td[0]], v);
+          }
+          if (/^BOR-05[678]$/.test(k)) return to([SC.cc[0], SC.elec[0]], v);
+          if (/^BOR-(066|070|071|072)$/.test(k)) return to([SC.rfid[0], SC.elec[0]], v);
+          if (/^BOR-(051|054|064|065|07[3-9]|08[01]|21[234])$/.test(k)) return to([SC.ped[0], SC.elec[0]], v);
+          if (g === 'Bornes' || /^BOR-(067|044|052)$/.test(k)) return put(scope[Math.max(0, models.findIndex(m => m.m.id === k))], v);
+          if (g === 'Load balancing / EMS') return to([SC.emsr[0], SC.lb[0], SC.ems, SC.elec[0]], v);
+          if (g === 'Câbles & pose' || g === 'Data') return to([SC.cab[0]], v);
+          return to([SC.elec[0]], v);
+        });
+      }
+      if (amt.has(OTH)) scope.push(OTH);
+      if (amt.has(MOR)) scope.push(MOR);
+      const cents = scope.map(r => Math.round((amt.get(r) || 0) * 100)), diff = Math.round(+ht.toFixed(2) * 100) - cents.reduce((s, x) => s + x, 0), big = cents.indexOf(Math.max(...cents)); if (diff && big >= 0) cents[big] += diff;
+      scope.forEach((r, i) => { r[3] = cents[i] ? eurL(cents[i] / 100) : ''; });
+    }
     P.push(`<section class="dv-page"><p class="dv-kick">${T.inst}</p><h2 class="dv-h">${INF ? IX.instH : T.instH}</h2>
       <p class="dv-p">${esc(INF ? IT.intro : BX.intro)}</p>
-      <table class="dv-scope">${scope.map(r => `<tr><td>${r[0]}</td><td>${r[1]}</td><td>${r[2]}</td></tr>`).join('')}</table>
+      <table class="dv-scope${DET ? ' dv-det' : ''}">${DET ? `<tr><th colspan="3"></th><th>${dt[0]}</th></tr>` : ''}${scope.map(r => `<tr><td>${r[0]}</td><td>${r[1]}</td><td>${r[2]}</td>${DET ? `<td>${r[3]}</td>` : ''}</tr>`).join('')}${DET ? `<tr class="tot"><td>${T.ht}</td><td></td><td></td><td>${eurL(ht)}</td></tr>` : ''}</table>
       <p class="dv-note">${T.note}</p>
       <div class="dv-fill${INF ? ' dv-fill2' : ''}" data-scene="2"></div>
       ${foot()}</section>`);
@@ -2940,6 +3011,8 @@ window.WG_INFRA_PH={cover:'data:image/jpeg;base64,/9j/4AAQSkZJRgABAQEAYABgAAD/2w
         <div class="dv-sign"><div><b>${T.sigC[0]}</b>${esc(T.sigC[1])}</div><div><b>${T.sigW[0]}${S.pm ? ' — ' + esc(S.pm) : ''}</b>${T.sigW[1]}</div></div></div>
       ${foot()}</section>`);
     $('#dv-doc').innerHTML = models.length || INF ? P.join('') : `<div class="card"><p class="tag" style="margin:0">${T.empty}</p></div>`;
+    // Page « Votre installation » trop longue : on resserre le tableau, on retire l'image, puis on réduit encore, pour rester sur une page A4
+    { const tb = $('#dv-doc .dv-scope'), pg = tb && tb.closest('.dv-page'), over = () => pg.offsetHeight > pg.offsetWidth * 297 / 210 + 2; if (pg) { if (over()) tb.classList.add('dv-cp'); if (over()) { const im = pg.querySelector('.dv-fill'); if (im) im.remove(); } if (over()) tb.classList.add('dv-xs'); if (over()) tb.classList.add('dv-xs2'); } }
     // CGV : mise en page après chargement de la police (sinon le découpage des pages est faux)
     const finish = () => { $$('#dv-doc .dv-cgv').forEach(x => x.closest('.dv-page').remove()); if (models.length || INF) dvCgv(foot);
       const feet = $$('#dv-doc .dv-foot span:last-child'); feet.forEach((s, i) => { s.textContent = (i + 1) + ' / ' + feet.length; }); };
@@ -3093,7 +3166,7 @@ window.WG_INFRA_PH={cover:'data:image/jpeg;base64,/9j/4AAQSkZJRgABAQEAYABgAAD/2w
       flush();
     }
   }
-  async function dvPdf(save = true, sel = '#dv-doc', btnSel = '#dv-pdf', prefix = 'Offre We Green') {
+  async function dvPdf(save = true, sel = '#dv-doc', btnSel = '#dv-pdf', prefix = 'Offre We Green', verName) {
     const btn = $(btnSel), txt = btn.textContent; btn.disabled = true; btn.textContent = '⏳ Création du PDF…';
     try {
       await loadJs('https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js');
@@ -3116,15 +3189,47 @@ window.WG_INFRA_PH={cover:'data:image/jpeg;base64,/9j/4AAQSkZJRgABAQEAYABgAAD/2w
         pdfTextLayer(pdf, pages[i]);
       }
       const cl = s => String(s).replace(/[\\/:*?"<>|]/g, ''), ver = VERS.list.length > 1 && VERS.list.find(v => v.id === VERS.cur);
-      const name = `${prefix} - ${cl(S.client.name || 'client')}${ver ? ' - ' + cl(ver.name) : ''}.pdf`;
+      const name = `${prefix} - ${cl(S.client.name || 'client')}${verName != null ? (verName ? ' - ' + cl(verName) : '') : ver ? ' - ' + cl(ver.name) : ''}.pdf`;
       if (save) pdf.save(name); return pdf;
     } catch (e) { alert('PDF impossible : ' + e.message); }
     finally { btn.disabled = false; btn.textContent = txt; }
   }
-  // Infrastructure : chaque bouton affiche puis télécharge son propre devis
-  const partPdf = async (part, btn, prefix) => { S.devis.part = part; save(); await renderDevis(); return dvPdf(true, '#dv-doc', btn, prefix); };
-  $('#dv-pdf').onclick = () => $('#dv-pdf-b').classList.contains('hidden') ? dvPdf() : partPdf('infra', '#dv-pdf', 'Offre We Green - Infrastructure');
-  $('#dv-pdf-b').onclick = () => partPdf('bornes', '#dv-pdf-b', 'Offre We Green - Bornes');
+  // Fenêtre « Contrôler et télécharger » : tous les devis (versions dupliquées, infrastructure / bornes), aperçu, puis un PDF par devis coché
+  $('#dv-pdf').onclick = async () => {
+    const keep = S, doc = $('#dv-doc'), mark = document.createComment('dv'), cl = o => JSON.parse(JSON.stringify(o));
+    const items = []; let cur = 0, busy = false;
+    PREVIEW = true;
+    try {
+      (VERS.list.length ? VERS.list.map(v => ({ name: VERS.list.length > 1 ? v.name : '', st: v.id === VERS.cur ? keep : v.st, on: v.id === VERS.cur })) : [{ name: '', st: keep, on: true }]).filter(v => v.st).forEach(v => {
+        const mk = part => { S = hyd(cl(v.st)); migratePoles(S); S.devis = Object.assign({}, S.devis, { part }); return S; };
+        const st = mk('infra'), c = calcLines(), inf = st.offerType === 'infrastructure', two = inf && dvData().models.length > 0;
+        const add = (part, label, ht, prefix) => { if (v.on && (!two || ((keep.devis || {}).part || 'infra') === part)) cur = items.length; items.push({ v: v.name, st: part === 'infra' ? st : mk(part), label, ht, prefix }); };
+        add('infra', inf ? 'Infrastructure' : 'Devis', c.total, two ? 'Offre We Green - Infrastructure' : 'Offre We Green');
+        if (two) add('bornes', 'Bornes', (c.r.clients || []).filter(x => x.qty > 0).reduce((s, x) => { const m = (st.calc.cliMult || {})[x.name]; return s + x.qty * x.during * (m != null ? m : (num(st.calc.mult) || 1.5)); }, 0), 'Offre We Green - Bornes');
+      });
+    } catch (e) { S = keep; PREVIEW = false; alert('Liste des devis impossible : ' + e.message); return; }
+    const bg = document.createElement('div'); bg.className = 'calc-bg'; bg.style.zIndex = 59;
+    const box = document.createElement('div'); box.className = 'pdf-pop';
+    box.innerHTML = `<div class="pdf-side"><h4>Contrôler et télécharger</h4><p class="tag" style="margin:0">Cliquez sur un devis pour le voir. Cochez ceux à télécharger : un fichier PDF par devis.</p>
+      <div class="pdf-list" style="display:flex;flex-direction:column;gap:8px">${items.map((x, i) => `<div class="pdf-it" data-i="${i}"><input type="checkbox" title="À télécharger"${i === cur ? ' checked' : ''}><div><b>${esc(x.v ? x.v + (x.label === 'Devis' ? '' : ' — ' + x.label) : x.label)}</b><div class="tag">${eur(x.ht)} HTVA</div></div></div>`).join('')}</div>
+      <div style="margin-top:auto;display:flex;flex-direction:column;gap:8px"><button class="btn primary" id="pdf-go"></button><button class="btn" data-no>Fermer</button></div></div><div class="pdf-view"></div>`;
+    doc.before(mark); document.body.append(bg, box); box.querySelector('.pdf-view').append(doc); const fit = () => { if (doc.closest('.pdf-pop')) doc.style.zoom = Math.min(1, (box.querySelector('.pdf-view').clientWidth - 36) / 794); }; fit(); addEventListener('resize', fit);
+    const chk = () => [...box.querySelectorAll('input')].map((x, i) => x.checked ? i : -1).filter(i => i >= 0), go = box.querySelector('#pdf-go');
+    const lab = () => { const n = chk().length; go.disabled = !n; go.textContent = n > 1 ? `⬇️ Télécharger ${n} PDF` : '⬇️ Télécharger le PDF'; };
+    const lock = b => { busy = b; box.classList.toggle('busy', b); box.querySelector('[data-no]').disabled = b; };
+    const show = async i => { cur = i; box.querySelectorAll('.pdf-it').forEach((x, k) => x.classList.toggle('on', k === i)); S = items[i].st; await renderDevis(); box.querySelector('.pdf-view').scrollTop = 0; };
+    const back = () => { doc.style.zoom = ''; removeEventListener('resize', fit); if (mark.parentNode) mark.replaceWith(doc); };
+    const close = () => { if (busy) return; back(); bg.remove(); box.remove(); document.removeEventListener('keydown', esck); S = keep; PREVIEW = false; renderDevis(); };
+    const esck = e => { if (e.key === 'Escape') close(); }; document.addEventListener('keydown', esck);
+    bg.onclick = close; box.querySelector('[data-no]').onclick = close;
+    box.querySelectorAll('.pdf-it').forEach((x, i) => { x.onclick = async e => { if (e.target.tagName === 'INPUT') return lab(); if (busy) return; lock(true); try { await show(i); } finally { lock(false); } }; });
+    go.onclick = async () => {
+      const L = chk(); if (busy || !L.length) return; lock(true); back(); // création du PDF depuis la page normale, comme avant
+      try { for (const i of L) { S = items[i].st; await renderDevis(); await dvPdf(true, '#dv-doc', '#pdf-go', items[i].prefix, items[i].v); await new Promise(r => setTimeout(r, 500)); } }
+      finally { lock(false); close(); }
+    };
+    lab(); lock(true); try { await show(cur); } finally { lock(false); }
+  };
   window.WG_PDF = dvPdf;
   $('#bf-pdf').onclick = () => dvPdf(true, '#bf-doc', '#bf-pdf', 'Briefing chantier');
 
@@ -3594,6 +3699,7 @@ window.WG_INFRA_PH={cover:'data:image/jpeg;base64,/9j/4AAQSkZJRgABAQEAYABgAAD/2w
       sel.value = b.model; q.value = b.clients; mt.value = b.mount || 'mur'; mt.onchange = () => { b.mount = mt.value; changed(); };
       sel.onchange = () => { b.model = sel.value; changed(); };
       q.oninput = () => { b.clients = Math.max(0, Math.round(num(q.value))); changed(); };
+      q.onblur = () => { if (b.mount === 'double') changed(); };
       const ln = r.querySelector('input[data-f=len]'); ln.value = b.len; ln.oninput = () => { b.len = Math.max(0, num(ln.value)); changed(); };
       r.querySelector('.x').onclick = () => { S.infraBornes.splice(i, 1); changed(); renderInfraBornes(); };
       $('#infra-bornes').appendChild(r);
@@ -3861,6 +3967,7 @@ window.WG_INFRA_PH={cover:'data:image/jpeg;base64,/9j/4AAQSkZJRgABAQEAYABgAAD/2w
     tgbtDist: ['Distance TGBT client → TGBT bornes', 'Longueur réelle du câble entre les deux tableaux, montées et descentes comprises. Elle sert à choisir la section du câble et le chemin de câble.'],
     trayLen: ['Chemin de câble à prévoir', 'Longueur totale à poser dans le parking, mesurée une seule fois sur le plan, même si plusieurs câbles passent dans le même chemin.\n\n• Ne comptez pas les chemins de câble déjà en place.\n• 0 = tout existe déjà.\n• Trajets dans deux directions : additionnez-les.\n\nLa suggestion = arrivée du TGBT bornes + tableau le plus éloigné, avec ses places. Les câbles sont comptés à part, chacun avec sa distance.'],
     rfid: ['Badges RFID', 'Cartes pour autoriser la charge. 1 badge est fourni avec chaque borne.'],
+    cpoDom: ['Facturation par un CPO', 'Un opérateur (CPO, ex. Robocharge) facture les utilisateurs externes et reverse l\'énergie au client chaque mois.\n\n• Oui : « Inclus » dans le devis, + 100 € HTVA pour l\'activation, une seule fois par offre, sans marge ajoutée.\n• Non : « Non inclus » dans le devis.\n\nL\'abonnement (7,50 € HTVA / mois / borne) n\'est pas compté dans le total.'],
     chargeCable: ['Câble de recharge Type 2', 'Câble mobile entre la borne (prise Type 2) et le véhicule. Inutile pour une borne avec câble intégré.'],
     solarSm: ['Arrivée solaire (Smappee)', 'Mesure de la production de l\'onduleur pour que la borne Smappee recharge sur le solaire : Kit Infinity + capteurs (TI) sur l\'onduleur.'],
     vms: ['VMS', 'Coffret pour un nouveau compteur dédié aux bornes, placé par le GRD (Sibelga, ORES…). Des frais d\'étude du GRD s\'ajoutent.'],
@@ -4033,8 +4140,9 @@ window.WG_INFRA_PH={cover:'data:image/jpeg;base64,/9j/4AAQSkZJRgABAQEAYABgAAD/2w
   }
   function renderVers() {
     const sel = $('#vers-sel'), many = VERS.list.length > 1;
+    if (!VERS.list.length) { const c = (S.client || {}).name; sel.innerHTML = `<option value="">Version 1${c ? ' — ' + esc(c) : ''}</option>`; $('#vers-del').classList.add('hidden'); return; }
     sel.innerHTML = VERS.list.map(v => { const c = ((v.id === VERS.cur ? S : v.st).client || {}).name; return `<option value="${v.id}">${esc(v.name)}${c ? ' — ' + esc(c) : ''}</option>`; }).join('');
-    sel.value = VERS.cur; sel.classList.toggle('hidden', !many); $('#vers-del').classList.toggle('hidden', !many);
+    sel.value = VERS.cur; $('#vers-del').classList.toggle('hidden', !many);
   }
   $('#vers-sel').onfocus = renderVers;
   $('#vers-sel').onchange = () => { const v = VERS.list.find(x => x.id === $('#vers-sel').value); if (!v || v.id === VERS.cur) return; stash(); VERS.cur = v.id; if (saveVers()) loadState(v.st); };
