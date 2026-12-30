@@ -668,7 +668,7 @@
     <h2><span class="num"></span>Travaux</h2>
     <div class="q" data-only="domestique" data-if="isDomestic"><div><span data-info="elecWork">Travail électrique</span><br><span class="tag" id="labor-tag"></span></div><div class="ctrl"><div class="seg" data-seg="elecWork"><button data-v="normal">Normal</button><button data-v="complique">Compliqué (+1 jour)</button></div></div></div>
     <div class="q"><div><span data-info="certif">Certification électrique</span><br><span class="tag" id="certif-tag"></span></div><div class="ctrl"><div class="seg" data-yn="certif"></div></div></div>
-    <div class="q"><div><span data-info="earth">Conformité de la terre à faire</span><br><span class="tag">Forfait 400 € pour 3 piquets maximum, + 60 € par piquet supplémentaire</span></div><div class="ctrl"><div class="seg" data-yn="earth"></div><span class="lbl-in" data-if="earth">Piquets supp.</span><div class="unit" data-if="earth" style="width:90px" title="Piquets au-delà des 3 compris"><input type="number" min="0" step="1" data-k="earthExtra" data-n><span>pc</span></div></div></div>
+    <div class="q"><div><span data-info="earth">Conformité de la terre à faire</span><br><span class="tag">Prix client : 400 € HTVA pour 3 piquets maximum, + 60 € par piquet supplémentaire</span></div><div class="ctrl"><div class="seg" data-yn="earth"></div><span class="lbl-in" data-if="earth">Piquets supp.</span><div class="unit" data-if="earth" style="width:90px" title="Piquets au-delà des 3 compris"><input type="number" min="0" step="1" data-k="earthExtra" data-n><span>pc</span></div></div></div>
     <div class="q"><div><span data-info="trip">Déplacement</span><br><span class="tag" id="trip-tag"></span></div><div class="ctrl"><button class="btn small" id="trip-calc">📍 Calculer depuis l'adresse</button><span class="lbl-in">Aller-retour</span><div class="unit" style="width:100px" title="Km aller-retour depuis Zaventem (modifiable)"><input type="number" min="0" step="1" data-k="tripKm" data-n id="trip-km"><span>km</span></div></div></div>
     <div class="q" data-only="domestique industriel"><div><span data-info="poles">Poteaux extérieurs</span><br><span class="tag">Selon la fixation choisie pour chaque borne</span></div><div class="ctrl"><b id="pole-auto"></b></div></div>
     <div class="q" data-only="domestique"><div data-info="protFuture">Protections supplémentaires dans le tableau pour futures bornes</div><div class="ctrl"><div class="seg" data-yn="protFuture.on"></div><input type="number" min="1" step="1" data-k="protFuture.n" data-n data-if="protFuture.on" title="Nombre"></div></div>
@@ -935,7 +935,7 @@ window.WG_INFRA_PH={cover:'data:image/jpeg;base64,/9j/4AAQSkZJRgABAQEAYABgAAD/2w
     vms: { on: false, amps: '63', dist: 0, pose: 'apparent' }, tgbtA: 0, tgbtDist: 0,
     departs: [], solar: { on: false, kva: 0, phase: 'tri' }, covers: 0, calc: { mult: 1.5, comm: 25, ov: {}, v: 2 }, emergency: { on: false, dist: 0 }, fire: { on: false, dist: 0 },
     solarExcess: false, tdCal: 0, clientKind: 'particulier', earthExtra: 0, tripKm: 0, infraCableLen: 30,
-    mid: false, trayLen: null, trayW: '200', calcV: 2, qInt: 1, cpoDom: false,
+    mid: false, trayLen: null, trayW: '200', calcV: 2, qInt: 1, terV: 1, cpoDom: false,
     tgbtIsTd: false, tds: [{ place: 'int', places: 0, dist: 0, pose: 'apparent' }],
     protAll: false, passMeter: false, infraBornes: [], infraDiff: false, infraCables: false, infraConn: 'tri11', netgate: false, infraPoe: false, infraGw: false,
     grdW: { tray: { on: false, width: '100', len: 0 }, cable: { on: false, section: '16', len: 0 }, trench: { on: false, type: 'terre', len: 0, sleeve: true }, core: { on: false, n: 1 } },
@@ -946,6 +946,7 @@ window.WG_INFRA_PH={cover:'data:image/jpeg;base64,/9j/4AAQSkZJRgABAQEAYABgAAD/2w
     if (st && st.calcV == null && pl) s.calcV = 1;
     if (st && st.qInt == null) { s.qInt = ((st.odoo && st.odoo.ref) || URL_REF) && (pl || (st.offerType || 'domestique') === 'domestique') ? 0 : 1;
       s.dblOld = [...(st.bornes || []), ...(st.infraBornes || [])].some(b => b && b.mount === 'double') || (st.units || []).some(u => u && u.fix === 'double'); }
+    if (st && st.terV == null) s.terV = st.earth ? 0 : 1; // terre déjà chiffrée dans l'offre : ancien tarif conservé (400 € + 60 €, avec marge) ; sinon 400 € + 60 € par piquet, prix client
     return s; };
   const isOld = () => S.offerType !== 'domestique' && S.calcV === 1;
   const onPole = v => v === 'pied' || v === 'poteau' || v === 'double'; // poteau simple (« pied » / « poteau ») ou double
@@ -1294,7 +1295,7 @@ window.WG_INFRA_PH={cover:'data:image/jpeg;base64,/9j/4AAQSkZJRgABAQEAYABgAAD/2w
   // Conformité de la terre : forfait 400 € jusqu'à 3 piquets + 60 € par piquet supplémentaire
   function earthWork(add, G) {
     if (!S.earth) return;
-    add(G, 'BOR-086', 1, 'Forfait jusqu\'à 3 piquets — 60 € par piquet supplémentaire');
+    add(G, 'BOR-086', 1, S.terV ? 'Prix client, sans marge : forfait jusqu\'à 3 piquets — 60 € par piquet supplémentaire' : 'Forfait jusqu\'à 3 piquets — 60 € par piquet supplémentaire');
     if (num(S.earthExtra) > 0) add(G, 'BOR-205', num(S.earthExtra), 'Au-delà des 3 piquets du forfait');
   }
   // Déplacement : 0,50 €/km aller-retour depuis Zaventem (km calculés depuis l'adresse ou saisis) ; 50 € sans adresse
@@ -2454,6 +2455,7 @@ window.WG_INFRA_PH={cover:'data:image/jpeg;base64,/9j/4AAQSkZJRgABAQEAYABgAAD/2w
   function calcLines() {
     const r = S.offerType === 'domestique' ? computeDom() : isOld() ? computeIndOld() : computeInd();
     const lines = r.L.map(l => { const a = art(l.code); return { key: l.g + '|' + l.code + (l.label ? '|' + l.label : ''), g: l.g, code: l.code, mo: l.mo, des: l.label ? 'Main d\'œuvre — ' + l.label : a.des, ref: a.ref || '', unit: l.u || a.unit || 'pc', m1: l.m1, qty: S.qInt && !l.mo ? Math.ceil(Math.round(l.qty * 100) / 100) : Math.round(l.qty * 100) / 100, price: l.pr != null ? l.pr : artPrice(a), note: l.note, det: l.det }; });
+    if (S.terV) lines.forEach(l => { const pr = { 'BOR-086': 400, 'BOR-205': 60 }[l.code]; if (pr) { l.price = pr; l.m1 = 1; } }); // terre : prix client, sans marge ni commission
     if (!S.calc.extra) S.calc.extra = {};
     GROUPS.forEach(g => (S.calc.extra[g] || []).forEach((x, i) => { const a = x.code && art(x.code); lines.push({ key: 'X|' + g + '|' + i, extra: { g, i }, g, code: a ? x.code : '', fromDb: !!a, des: a ? a.des : (x.des || ''), ref: a ? (a.ref || '') : '', unit: a ? (a.unit || 'pc') : (x.unit || 'pc'), qty: num(x.qty), price: a && x.price == null ? artPrice(a) : num(x.price), note: '', mult: x.mult }); }));
     S.supps.forEach((s, i) => { if (s.desc || num(s.price)) lines.push({ key: 'Suppléments|' + i, g: 'Suppléments', code: '', des: s.desc || 'Supplément', ref: '', unit: 'forfait', qty: 1, price: num(s.price), note: '' }); });
@@ -2619,66 +2621,85 @@ window.WG_INFRA_PH={cover:'data:image/jpeg;base64,/9j/4AAQSkZJRgABAQEAYABgAAD/2w
   const KW = { mono36: '3,7 kW (monophasé)', mono74: '7,4 kW (monophasé)', tri11: '11 kW (triphasé)' };
   function dvData() {
     const infra = S.offerType === 'infrastructure';
-    const rows = (infra ? S.infraBornes.map(b => ({ model: b.model, qty: num(b.clients), mount: b.mount || 'mur', conn: S.infraConn || 'tri11' }))
-      : S.bornes.map(b => ({ model: b.model, qty: num(b.qty), mount: b.mount || 'mur', conn: b.conn || 'tri11' }))).filter(r => r.qty > 0);
+    const cn = c => (c || 'tri11') === 'tri11' && (S.network === 'mono230' || S.network === 'tri230') ? 'mono74' : (c || 'tri11'); // comme le calcul : pas de triphasé 11 kW sur un réseau mono ou Delta
+    const rows = (infra ? S.infraBornes.map(b => ({ model: b.model, qty: num(b.clients), mount: b.mount || 'mur', conn: cn(S.infraConn) }))
+      : S.bornes.map(b => ({ model: b.model, qty: num(b.qty), mount: b.mount || 'mur', conn: cn(b.conn) }))).filter(r => r.qty > 0);
     const models = [];
     rows.forEach(r => { const m = MODELS.find(x => x.id === r.model); if (!m) return; let g = models.find(x => x.m.id === m.id); if (!g) models.push(g = { m: Object.assign({}, m, { name: m.name.replace(/\s*\(retirée le [^)]*\)/i, '') }), qty: 0, mounts: new Set(), conns: new Set() }); g.qty += r.qty; g.mounts.add(r.mount); g.conns.add(r.conn); });
     const n = models.reduce((s, g) => s + g.qty, 0);
     const brands = [...new Set(models.map(g => g.m.brand))];
     const pied = rows.some(r => onPole(r.mount)) || (S.offerType === 'domestique' && (S.units || []).some(u => u && onPole(u.fix)));
-    return { infra, models, n, brands, pied };
+    return { infra, models, n, brands, pied, iconn: cn(S.infraConn) };
   }
   // ---------- Textes du devis en 3 langues (FR / NL / EN) ----------
   const DV_ORIGIN = { Smappee: ['Belgique', 'België', 'Belgium'], Alfen: ['Pays-Bas', 'Nederland', 'the Netherlands'], Easee: ['Norvège', 'Noorwegen', 'Norway'], Zaptec: ['Norvège', 'Noorwegen', 'Norway'] };
+  // Textes génériques par marque : aucune option (load balancing, solaire) n'y est promise ; voir DV_DYN pour ce qui est vraiment inclus
   const DV_BTXT = {
     fr: {
-      Smappee: { intro: 'Nous avons choisi Smappee, concepteur belge, parce que ses bornes intègrent le système Infinity : la puissance disponible est partagée de façon dynamique et intelligente entre la recharge et les autres appareils de votre bâtiment. Couplée à une installation solaire, elle vous permet en plus de recharger pendant les périodes d\'ensoleillement.',
-        app: ['Recharge plus économique grâce aux tarifs dynamiques et à l\'équilibrage de charge', 'Suivi en temps réel et historique des coûts de recharge et de la consommation', 'Sessions programmées aux heures creuses ou sur votre production solaire', 'Protection autonome contre les surcharges : plus de plombs qui sautent'] },
-      Alfen: { intro: 'Nous avons choisi les bornes Alfen, conçues aux Pays-Bas, qui allient intelligence, robustesse et sécurité. Leur technologie Smart Charging Network permet à plusieurs bornes de coopérer parfaitement, et leur écran couleur affiche toutes les informations de recharge en temps réel.',
-        app: ['Démarrez et arrêtez vos sessions de charge depuis votre smartphone', 'Rechargez aux heures creuses ou sur votre énergie solaire', 'Suivez l\'état de charge en temps réel pour préparer vos trajets'] },
-      Easee: { intro: 'Nous avons choisi Easee, concepteur norvégien, pour son design compact et sa gestion intelligente de la charge. Ses bornes s\'adaptent aussi bien à une maison qu\'à un parking d\'entreprise et évoluent avec vos besoins.',
-        app: ['Recharge plus économique grâce aux tarifs dynamiques et à l\'équilibrage de charge', 'Suivi en temps réel et historique des coûts et de la consommation', 'Programmation intelligente : heures creuses, production photovoltaïque', 'Protection automatique contre les surcharges'] },
-      Zaptec: { intro: 'Nous avons choisi les bornes Zaptec, conçues en Norvège, qui allient technologie intelligente et design épuré, récompensé par un Red Dot Award. Elles offrent une gestion dynamique de la charge avec équilibrage de phase et optimisent l\'autoconsommation solaire.',
-        app: ['Pilotage et suivi de vos sessions depuis l\'application Zaptec', 'Équilibrage dynamique de la puissance disponible', 'Optimisation de l\'autoconsommation solaire'] },
+      Smappee: { intro: 'Nous avons choisi Smappee, concepteur belge de bornes connectées et évolutives, adaptées aussi bien à une maison qu\'à une entreprise.',
+        app: ['Suivi en temps réel et historique des coûts et de la consommation de recharge', 'Sessions de recharge programmées, par exemple aux heures creuses'] },
+      Alfen: { intro: 'Nous avons choisi les bornes Alfen, conçues aux Pays-Bas, qui allient robustesse et sécurité. Leur écran couleur affiche les informations de recharge en temps réel.',
+        app: ['Démarrez et arrêtez vos sessions de charge depuis votre smartphone', 'Programmez la recharge aux heures creuses', 'Suivez l\'état de charge en temps réel pour préparer vos trajets'] },
+      Easee: { intro: 'Nous avons choisi Easee, concepteur norvégien, pour son design compact et sa simplicité d\'utilisation. Ses bornes s\'adaptent aussi bien à une maison qu\'à un parking d\'entreprise et évoluent avec vos besoins.',
+        app: ['Suivi en temps réel et historique des coûts et de la consommation de recharge', 'Sessions de recharge programmées, par exemple aux heures creuses'] },
+      Zaptec: { intro: 'Nous avons choisi les bornes Zaptec, conçues en Norvège, qui allient technologie et design épuré, récompensé par un Red Dot Award.',
+        app: ['Pilotage et suivi de vos sessions depuis l\'application Zaptec'] },
     },
     nl: {
-      Smappee: { intro: 'We kozen voor Smappee, een Belgische ontwerper, omdat de laadpalen het Infinity-systeem integreren: het beschikbare vermogen wordt dynamisch en slim verdeeld tussen het laden en de andere toestellen in uw gebouw. In combinatie met zonnepanelen kunt u bovendien laden wanneer de zon schijnt.',
-        app: ['Voordeliger laden dankzij dynamische tarieven en load balancing', 'Realtime en historisch overzicht van laadkosten en verbruik', 'Geplande sessies tijdens daluren of op uw zonne-energie', 'Autonome bescherming tegen overbelasting: geen gesprongen zekeringen meer'] },
-      Alfen: { intro: 'We kozen voor de laadpalen van Alfen, ontworpen in Nederland, die intelligentie, robuustheid en veiligheid combineren. Dankzij hun Smart Charging Network-technologie werken meerdere laadpalen perfect samen, en hun kleurenscherm toont alle laadinformatie in realtime.',
-        app: ['Start en stop uw laadsessies vanaf uw smartphone', 'Laad tijdens daluren of op uw zonne-energie', 'Volg de laadstatus in realtime om uw ritten voor te bereiden'] },
-      Easee: { intro: 'We kozen voor Easee, een Noorse ontwerper, vanwege het compacte design en het slimme laadbeheer. De laadpalen passen even goed bij een woning als op een bedrijfsparking en groeien mee met uw behoeften.',
-        app: ['Voordeliger laden dankzij dynamische tarieven en load balancing', 'Realtime en historisch overzicht van kosten en verbruik', 'Slimme planning: daluren, zonne-energie', 'Automatische bescherming tegen overbelasting'] },
-      Zaptec: { intro: 'We kozen voor de laadpalen van Zaptec, ontworpen in Noorwegen, die slimme technologie en een strak design combineren, bekroond met een Red Dot Award. Ze bieden dynamisch laadbeheer met fasebalancering en optimaliseren het eigenverbruik van zonne-energie.',
-        app: ['Bediening en opvolging van uw sessies via de Zaptec-app', 'Dynamische verdeling van het beschikbare vermogen', 'Optimalisatie van het eigenverbruik van zonne-energie'] },
+      Smappee: { intro: 'We kozen voor Smappee, een Belgische ontwerper van verbonden en uitbreidbare laadpalen, geschikt voor zowel een woning als een bedrijf.',
+        app: ['Realtime en historisch overzicht van laadkosten en laadverbruik', 'Geplande laadsessies, bijvoorbeeld tijdens daluren'] },
+      Alfen: { intro: 'We kozen voor de laadpalen van Alfen, ontworpen in Nederland, die robuustheid en veiligheid combineren. Hun kleurenscherm toont de laadinformatie in realtime.',
+        app: ['Start en stop uw laadsessies vanaf uw smartphone', 'Plan het laden tijdens daluren', 'Volg de laadstatus in realtime om uw ritten voor te bereiden'] },
+      Easee: { intro: 'We kozen voor Easee, een Noorse ontwerper, vanwege het compacte design en het gebruiksgemak. De laadpalen passen even goed bij een woning als op een bedrijfsparking en groeien mee met uw behoeften.',
+        app: ['Realtime en historisch overzicht van laadkosten en laadverbruik', 'Geplande laadsessies, bijvoorbeeld tijdens daluren'] },
+      Zaptec: { intro: 'We kozen voor de laadpalen van Zaptec, ontworpen in Noorwegen, die technologie en een strak design combineren, bekroond met een Red Dot Award.',
+        app: ['Bediening en opvolging van uw sessies via de Zaptec-app'] },
     },
     en: {
-      Smappee: { intro: 'We chose Smappee, a Belgian designer, because its stations integrate the Infinity system: the available power is shared dynamically and intelligently between charging and the other appliances in your building. Combined with solar panels, it also lets you charge while the sun is shining.',
-        app: ['Cheaper charging thanks to dynamic tariffs and load balancing', 'Real-time and historical overview of charging costs and consumption', 'Sessions scheduled during off-peak hours or on your solar production', 'Autonomous overload protection: no more blown fuses'] },
-      Alfen: { intro: 'We chose Alfen charging stations, designed in the Netherlands, which combine intelligence, robustness and safety. Their Smart Charging Network technology lets several stations work together seamlessly, and their colour screen shows all charging information in real time.',
-        app: ['Start and stop your charging sessions from your smartphone', 'Charge during off-peak hours or on your solar energy', 'Follow the charging status in real time to plan your trips'] },
-      Easee: { intro: 'We chose Easee, a Norwegian designer, for its compact design and smart charge management. Its stations suit a home as well as a company car park and grow with your needs.',
-        app: ['Cheaper charging thanks to dynamic tariffs and load balancing', 'Real-time and historical overview of costs and consumption', 'Smart scheduling: off-peak hours, solar production', 'Automatic overload protection'] },
-      Zaptec: { intro: 'We chose Zaptec charging stations, designed in Norway, which combine smart technology and a clean design, rewarded with a Red Dot Award. They offer dynamic charge management with phase balancing and optimise solar self-consumption.',
-        app: ['Control and follow your sessions from the Zaptec app', 'Dynamic balancing of the available power', 'Optimised solar self-consumption'] },
+      Smappee: { intro: 'We chose Smappee, a Belgian designer of connected, expandable charging stations suited to homes and businesses alike.',
+        app: ['Real-time and historical overview of charging costs and consumption', 'Scheduled charging sessions, for example during off-peak hours'] },
+      Alfen: { intro: 'We chose Alfen charging stations, designed in the Netherlands, which combine robustness and safety. Their colour screen shows charging information in real time.',
+        app: ['Start and stop your charging sessions from your smartphone', 'Schedule charging during off-peak hours', 'Follow the charging status in real time to plan your trips'] },
+      Easee: { intro: 'We chose Easee, a Norwegian designer, for its compact design and ease of use. Its stations suit a home as well as a company car park and grow with your needs.',
+        app: ['Real-time and historical overview of charging costs and consumption', 'Scheduled charging sessions, for example during off-peak hours'] },
+      Zaptec: { intro: 'We chose Zaptec charging stations, designed in Norway, which combine technology and a clean design, rewarded with a Red Dot Award.',
+        app: ['Control and follow your sessions from the Zaptec app'] },
     },
   };
+  // Load balancing et solaire : phrases ajoutées selon ce qui est inclus dans l'offre
+  const DV_DYN = {
+    fr: { on: 'Le load balancing, inclus dans cette offre, répartit la puissance disponible entre la recharge et les autres appareils de votre bâtiment.', off: 'La gestion dynamique de la puissance (load balancing) est disponible en option et n\'est pas incluse dans cette offre.',
+      sol: 'La recharge sur votre production solaire est prévue, selon la compatibilité du réseau électrique et de l\'installation.',
+      fOn: 'Gestion dynamique de la puissance (load balancing) incluse', fOff: 'Gestion dynamique de la puissance (load balancing) : option, non incluse', fBor: 'Gestion dynamique de la puissance : selon l\'infrastructure du parking',
+      aLb: 'Répartition de la puissance et protection contre les surcharges grâce au load balancing', aSol: 'Recharge sur votre production solaire, selon la compatibilité du réseau électrique', pil: 'Recharge programmée et suivi de vos consommations depuis l\'application.', byEms: ' (assuré par l\'EMS)' },
+    nl: { on: 'De load balancing, inbegrepen in deze offerte, verdeelt het beschikbare vermogen tussen het laden en de andere toestellen in uw gebouw.', off: 'Dynamisch vermogensbeheer (load balancing) is beschikbaar als optie en is niet inbegrepen in deze offerte.',
+      sol: 'Laden op uw zonne-energie is voorzien, afhankelijk van de compatibiliteit van het elektriciteitsnet en de installatie.',
+      fOn: 'Dynamisch vermogensbeheer (load balancing) inbegrepen', fOff: 'Dynamisch vermogensbeheer (load balancing): optie, niet inbegrepen', fBor: 'Dynamisch vermogensbeheer: afhankelijk van de infrastructuur van de parking',
+      aLb: 'Verdeling van het vermogen en bescherming tegen overbelasting dankzij load balancing', aSol: 'Laden op uw zonne-energie, afhankelijk van de compatibiliteit van het elektriciteitsnet', pil: 'Gepland laden en opvolging van uw verbruik via de app.', byEms: ' (via het EMS)' },
+    en: { on: 'Load balancing, included in this offer, shares the available power between charging and the other appliances in your building.', off: 'Dynamic power management (load balancing) is available as an option and is not included in this offer.',
+      sol: 'Charging on your solar production is planned, subject to the compatibility of the electrical network and the installation.',
+      fOn: 'Dynamic power management (load balancing) included', fOff: 'Dynamic power management (load balancing): option, not included', fBor: 'Dynamic power management: depends on the car park infrastructure',
+      aLb: 'Power sharing and overload protection thanks to load balancing', aSol: 'Charging on your solar production, subject to the compatibility of the electrical network', pil: 'Scheduled charging and consumption tracking from the app.', byEms: ' (provided by the EMS)' },
+  };
+  // Connexions selon les fiches techniques des fabricants [FR/EN, NL]
+  const DV_CON = { Smappee: ['Ethernet, 4G', 'Ethernet, 4G'], Alfen: ['Ethernet, 4G', 'Ethernet, 4G'], Easee: ['Wi-Fi, Bluetooth, 4G', 'Wifi, Bluetooth, 4G'], Zaptec: ['Wi-Fi, Bluetooth, 4G', 'Wifi, Bluetooth, 4G'] };
   const DV_T = {
     fr: {
       loc: 'fr-BE', client: 'Client', kick: 'Offre de prix', title: (n, b) => `Solution de recharge — ${n} borne${n > 1 ? 's' : ''} ${b}`,
       for: 'Préparée pour', date: 'Date', valid: 'Validité de l\'offre', pm: 'Gestionnaire de projet', invest: 'Investissement total · matériel et installation',
       ht: 'Total HTVA', vat: r => `TVA ${r} %`, ttc: 'Total TVAC', chips: ['Installation clé en main', 'Certification RGIE', 'Recharge intelligente'],
       h1: 'La recharge, simplement bien faite.', h1s: 'Des bornes intelligentes, installées par nos équipes, pensées pour durer.',
-      pil: [['Intelligence', 'Recharge programmée, gestion de l\'énergie et partage dynamique de la puissance disponible.'], ['Facilité', 'Des chargeurs compacts et intuitifs, utilisables par tous dès le premier jour.'], ['Rapidité', 'Une installation rapide et soignée pour des recharges économiques au quotidien.'], ['Connexion', 'Wi-Fi et Bluetooth : gérez et surveillez vos bornes en temps réel depuis l\'application.']],
+      pil: [['Intelligence', 'Recharge programmée, gestion de l\'énergie et partage dynamique de la puissance disponible.'], ['Facilité', 'Des chargeurs compacts et intuitifs, utilisables par tous dès le premier jour.'], ['Rapidité', 'Une installation rapide et soignée pour des recharges économiques au quotidien.'], ['Connexion', 'Des bornes connectées : gérez et surveillez-les depuis l\'application, avec une connexion internet sur site.']],
       brief: 'Votre projet en bref', stB: n => `borne${n > 1 ? 's' : ''} de recharge`, stP: n => `point${n > 1 ? 's' : ''} de charge`, stK: 'puissance par point',
       prod: '02 — Nos produits', prodSub: (q, o) => `${q} borne${q > 1 ? 's' : ''}${o ? ' · conçue en ' + o : ''}`,
       kw: { mono36: '3,7 kW (monophasé)', mono74: '7,4 kW (monophasé)', tri11: '11 kW (triphasé)' },
-      f: { comp: 'Compatible avec tous les véhicules électriques et hybrides rechargeables', p2: '2 points de charge simultanés', p1: '1 point de charge', cab: 'Câble de recharge Type 2 intégré', sock: 'Prise Type 2 (câble du véhicule)', pow: 'Puissance : ', per: ' par point', dyn: 'Gestion dynamique et intelligente de la puissance', rfid: 'Contrôle d\'accès par badge RFID', con: 'Connectivité Wi-Fi, Bluetooth', base: 'Borne sur pied, fixation au sol', fix: 'Fixation ', ped: 'sur pied', wall: 'murale (pied en option)', scr: 'Écran couleur pour suivre la recharge', app: a => 'Pilotage via l\'application ' + a },
+      f: { comp: 'Compatible avec tous les véhicules électriques et hybrides rechargeables', p2: '2 points de charge simultanés', p1: '1 point de charge', cab: 'Câble de recharge Type 2 intégré', sock: 'Prise Type 2 (câble du véhicule)', pow: 'Puissance : ', per: ' par point', dyn: 'Gestion dynamique et intelligente de la puissance', rfid: 'Contrôle d\'accès par badge RFID', con: 'Connectivité : ', base: 'Borne sur pied, fixation au sol', fix: 'Fixation ', ped: 'sur pied', wall: 'murale (pied en option)', scr: 'Écran couleur pour suivre la recharge', app: a => 'Pilotage via l\'application ' + a },
       appH: a => 'Application ' + a,
-      inst: '03 — Votre installation', instH: 'Tout est compris, du tableau à la borne.',
-      sc: { borne: n => `Borne${n > 1 ? 's' : ''} de recharge`, ems: 'Gestion d\'énergie', emsSm: 'Application Smappee / Smappee Dashboard', emsX: a => `Application ${a} / portail de gestion`, cab: ['Câblage', 'Câblage'], elec: ['Travaux électriques', 'Raccordement au tableau et protections AC'], cert: ['Certification', 'Réception de l\'installation par un organisme de contrôle agréé RGIE*'], ped: ['Support — pied', 'Piédestal de support et fixation au sol'], tr: ['Tranchées', 'Tranchée en terre, finitions de jardinage non incluses'], lb: ['Load balancing', 'Répartition dynamique de la puissance entre les bornes et le bâtiment'], emsr: ['EMS', 'Gestionnaire d\'énergie Eniris SmartgridOne'], rfid: ['Badges RFID', 'Carte d\'accès à la borne supplémentaire'], cc: ['Câble de recharge', 'Câble de recharge mobile Type 2'], sup: 'Supplément', earth: ['Conformité de la terre', 'Forfait de 400 € HTVA pour 3 piquets maximum ; + 60 € HTVA par piquet supplémentaire'], earthX: n => ` (dont ${n} piquet${n > 1 ? 's' : ''} supplémentaire${n > 1 ? 's' : ''})` },
+      inst: '03 — Votre installation', instH: 'Ce qui est prévu, du tableau à la borne.',
+      sc: { borne: n => `Borne${n > 1 ? 's' : ''} de recharge`, ems: 'Application de suivi', emsSm: 'Application Smappee / Smappee Dashboard', emsX: a => `Application ${a} / portail de gestion`, cab: ['Câblage', 'Câble entre le tableau et la borne'], elec: ['Travaux électriques', 'Raccordement au tableau et protections AC'], cert: ['Certification', 'Réception de l\'installation par un organisme de contrôle agréé RGIE*'], ped: ['Support — pied', 'Piédestal de support et fixation au sol'], tr: ['Tranchées', 'Tranchée en terre, finitions de jardinage non incluses'], lb: ['Load balancing', 'Répartition dynamique de la puissance entre les bornes et le bâtiment'], emsr: ['EMS', 'Gestionnaire d\'énergie Eniris SmartgridOne'], rfid: ['Badges RFID', 'Carte d\'accès à la borne supplémentaire'], cc: ['Câble de recharge', 'Câble de recharge mobile Type 2'], sup: 'Supplément', earth: ['Conformité de la terre', 'Forfait de 400 € HTVA pour 3 piquets maximum ; + 60 € HTVA par piquet supplémentaire'], earthX: n => ` (dont ${n} piquet${n > 1 ? 's' : ''} supplémentaire${n > 1 ? 's' : ''})` },
       inc: 'Inclus', notInc: 'Non inclus', opt: 'Option', optNo: 'Option · non inclus', pc: 'pc',
-      note: '* Sous réserve de la conformité électrique du bâtiment avant notre intervention et d\'une mesure de terre inférieure à 30 ohms.',
-      inv: '04 — Investissement', invH: 'Un prix clair, tout compris.', invRow: 'Matériel et installation (HTVA)',
+      note: '* Sous réserve de la conformité électrique du bâtiment avant notre intervention et d\'une mesure de terre inférieure à 30 ohms.', note2: '** Une connexion internet doit être présente sur site pour la connectivité des bornes. Elle est à charge du client.',
+      inv: '04 — Investissement', invH: 'Un prix clair.', invRow: 'Matériel et installation (HTVA)',
       vatNote: 'La TVA est de <b>6 %</b> pour une borne fixée au mur d\'un domicile dont le bâtiment a plus de 10 ans. Si le bâtiment a moins de 10 ans ou si la borne est placée sur un piédestal, la TVA est de <b>21 %</b>. (TVA 20 % = France ; autres taux = Belgique)',
       pay: '05 — Termes de paiement', pay50: ['À la signature du contrat', 'Après la réception électrique de l\'installation'], pay20: ['À la signature du contrat', 'À la livraison du matériel et à l\'ouverture du chantier', 'À la clôture du chantier et à la réception par l\'organisme de contrôle'],
       validNote: v => `Offre valable ${v} à compter de sa date d'édition.`, per: { '2w': '2 semaines', '1m': '1 mois', '2m': '2 mois' }, perD: { '2w': 'deux semaines', '1m': 'un mois', '2m': 'deux mois' },
@@ -2697,17 +2718,17 @@ window.WG_INFRA_PH={cover:'data:image/jpeg;base64,/9j/4AAQSkZJRgABAQEAYABgAAD/2w
       for: 'Opgesteld voor', date: 'Datum', valid: 'Geldigheid van de offerte', pm: 'Projectbeheerder', invest: 'Totale investering · materiaal en installatie',
       ht: 'Totaal excl. btw', vat: r => `Btw ${r} %`, ttc: 'Totaal incl. btw', chips: ['Kant-en-klare installatie', 'AREI-keuring', 'Slim laden'],
       h1: 'Laden, gewoon goed gedaan.', h1s: 'Slimme laadpalen, geïnstalleerd door onze teams, gemaakt om lang mee te gaan.',
-      pil: [['Intelligentie', 'Gepland laden, energiebeheer en dynamische verdeling van het beschikbare vermogen.'], ['Gebruiksgemak', 'Compacte, intuïtieve laders die iedereen vanaf dag één kan gebruiken.'], ['Snelheid', 'Een snelle, verzorgde installatie voor voordelig dagelijks laden.'], ['Connectiviteit', 'Wifi en Bluetooth: beheer en volg uw laadpalen in realtime via de app.']],
+      pil: [['Intelligentie', 'Gepland laden, energiebeheer en dynamische verdeling van het beschikbare vermogen.'], ['Gebruiksgemak', 'Compacte, intuïtieve laders die iedereen vanaf dag één kan gebruiken.'], ['Snelheid', 'Een snelle, verzorgde installatie voor voordelig dagelijks laden.'], ['Connectiviteit', 'Verbonden laadpalen: beheer en volg ze via de app, met een internetverbinding ter plaatse.']],
       brief: 'Uw project in het kort', stB: n => (n > 1 ? 'laadpalen' : 'laadpaal'), stP: n => (n > 1 ? 'laadpunten' : 'laadpunt'), stK: 'vermogen per laadpunt',
       prod: '02 — Onze producten', prodSub: (q, o) => `${q} ${q > 1 ? 'laadpalen' : 'laadpaal'}${o ? ' · ontworpen in ' + o : ''}`,
       kw: { mono36: '3,7 kW (eenfasig)', mono74: '7,4 kW (eenfasig)', tri11: '11 kW (driefasig)' },
-      f: { comp: 'Compatibel met alle elektrische en plug-in hybride voertuigen', p2: '2 gelijktijdige laadpunten', p1: '1 laadpunt', cab: 'Geïntegreerde Type 2-laadkabel', sock: 'Type 2-contactdoos (kabel van het voertuig)', pow: 'Vermogen: ', per: ' per laadpunt', dyn: 'Dynamisch en slim vermogensbeheer', rfid: 'Toegangscontrole met RFID-badge', con: 'Connectiviteit: wifi, Bluetooth', base: 'Staande laadpaal, vloerbevestiging', fix: 'Bevestiging ', ped: 'op sokkel', wall: 'aan de muur (sokkel optioneel)', scr: 'Kleurenscherm om het laden te volgen', app: a => 'Bediening via de ' + a + '-app' },
+      f: { comp: 'Compatibel met alle elektrische en plug-in hybride voertuigen', p2: '2 gelijktijdige laadpunten', p1: '1 laadpunt', cab: 'Geïntegreerde Type 2-laadkabel', sock: 'Type 2-contactdoos (kabel van het voertuig)', pow: 'Vermogen: ', per: ' per laadpunt', dyn: 'Dynamisch en slim vermogensbeheer', rfid: 'Toegangscontrole met RFID-badge', con: 'Connectiviteit: ', base: 'Staande laadpaal, vloerbevestiging', fix: 'Bevestiging ', ped: 'op sokkel', wall: 'aan de muur (sokkel optioneel)', scr: 'Kleurenscherm om het laden te volgen', app: a => 'Bediening via de ' + a + '-app' },
       appH: a => a + '-app',
-      inst: '03 — Uw installatie', instH: 'Alles inbegrepen, van verdeelbord tot laadpaal.',
-      sc: { borne: n => (n > 1 ? 'Laadpalen' : 'Laadpaal'), ems: 'Energiebeheer', emsSm: 'Smappee-app / Smappee Dashboard', emsX: a => `${a}-app / beheerportaal`, cab: ['Bekabeling', 'Bekabeling'], elec: ['Elektrische werken', 'Aansluiting op het verdeelbord en AC-beveiligingen'], cert: ['Keuring', 'Keuring van de installatie door een erkend AREI-keuringsorganisme*'], ped: ['Steun — sokkel', 'Sokkel en vloerbevestiging'], tr: ['Sleuven', 'Sleuf in de grond, tuinafwerking niet inbegrepen'], lb: ['Load balancing', 'Dynamische verdeling van het vermogen tussen de laadpalen en het gebouw'], emsr: ['EMS', 'Energiebeheerder Eniris SmartgridOne'], rfid: ['RFID-badges', 'Extra toegangskaart voor de laadpaal'], cc: ['Laadkabel', 'Mobiele Type 2-laadkabel'], sup: 'Supplement', earth: ['Conformiteit van de aarding', 'Forfait van € 400 excl. btw voor maximaal 3 aardingspennen; + € 60 excl. btw per extra pen'], earthX: n => ` (waarvan ${n} extra pen${n > 1 ? 'nen' : ''})` },
+      inst: '03 — Uw installatie', instH: 'Wat voorzien is, van verdeelbord tot laadpaal.',
+      sc: { borne: n => (n > 1 ? 'Laadpalen' : 'Laadpaal'), ems: 'Opvolgingsapp', emsSm: 'Smappee-app / Smappee Dashboard', emsX: a => `${a}-app / beheerportaal`, cab: ['Bekabeling', 'Kabel tussen het verdeelbord en de laadpaal'], elec: ['Elektrische werken', 'Aansluiting op het verdeelbord en AC-beveiligingen'], cert: ['Keuring', 'Keuring van de installatie door een erkend AREI-keuringsorganisme*'], ped: ['Steun — sokkel', 'Sokkel en vloerbevestiging'], tr: ['Sleuven', 'Sleuf in de grond, tuinafwerking niet inbegrepen'], lb: ['Load balancing', 'Dynamische verdeling van het vermogen tussen de laadpalen en het gebouw'], emsr: ['EMS', 'Energiebeheerder Eniris SmartgridOne'], rfid: ['RFID-badges', 'Extra toegangskaart voor de laadpaal'], cc: ['Laadkabel', 'Mobiele Type 2-laadkabel'], sup: 'Supplement', earth: ['Conformiteit van de aarding', 'Forfait van € 400 excl. btw voor maximaal 3 aardingspennen; + € 60 excl. btw per extra pen'], earthX: n => ` (waarvan ${n} extra pen${n > 1 ? 'nen' : ''})` },
       inc: 'Inbegrepen', notInc: 'Niet inbegrepen', opt: 'Optie', optNo: 'Optie · niet inbegrepen', pc: 'st.',
-      note: '* Onder voorbehoud van de elektrische conformiteit van het gebouw vóór onze tussenkomst en van een aardingsweerstand lager dan 30 ohm.',
-      inv: '04 — Investering', invH: 'Een duidelijke prijs, alles inbegrepen.', invRow: 'Materiaal en installatie (excl. btw)',
+      note: '* Onder voorbehoud van de elektrische conformiteit van het gebouw vóór onze tussenkomst en van een aardingsweerstand lager dan 30 ohm.', note2: '** Ter plaatse moet een internetverbinding aanwezig zijn voor de connectiviteit van de laadpalen. Deze is ten laste van de klant.',
+      inv: '04 — Investering', invH: 'Een duidelijke prijs.', invRow: 'Materiaal en installatie (excl. btw)',
       vatNote: 'Het btw-tarief bedraagt <b>6 %</b> voor een laadpaal aan de muur van een woning ouder dan 10 jaar. Is het gebouw jonger dan 10 jaar of staat de laadpaal op een sokkel, dan bedraagt de btw <b>21 %</b>. (Btw 20 % = Frankrijk; andere tarieven = België)',
       pay: '05 — Betalingsvoorwaarden', pay50: ['Bij ondertekening van het contract', 'Na de elektrische keuring van de installatie'], pay20: ['Bij ondertekening van het contract', 'Bij levering van het materiaal en de opening van de werf', 'Bij de afsluiting van de werf en de keuring door het keuringsorganisme'],
       validNote: v => `Offerte geldig gedurende ${v} vanaf de datum van opmaak.`, per: { '2w': '2 weken', '1m': '1 maand', '2m': '2 maanden' }, perD: { '2w': 'twee weken', '1m': 'een maand', '2m': 'twee maanden' },
@@ -2726,17 +2747,17 @@ window.WG_INFRA_PH={cover:'data:image/jpeg;base64,/9j/4AAQSkZJRgABAQEAYABgAAD/2w
       for: 'Prepared for', date: 'Date', valid: 'Offer validity', pm: 'Project manager', invest: 'Total investment · equipment and installation',
       ht: 'Total excl. VAT', vat: r => `VAT ${r} %`, ttc: 'Total incl. VAT', chips: ['Turnkey installation', 'Certified inspection (RGIE)', 'Smart charging'],
       h1: 'Charging, simply done right.', h1s: 'Smart charging stations, installed by our teams, built to last.',
-      pil: [['Intelligence', 'Scheduled charging, energy management and dynamic sharing of the available power.'], ['Ease of use', 'Compact, intuitive chargers anyone can use from day one.'], ['Speed', 'A fast, tidy installation for affordable everyday charging.'], ['Connectivity', 'Wi-Fi and Bluetooth: manage and monitor your stations in real time from the app.']],
+      pil: [['Intelligence', 'Scheduled charging, energy management and dynamic sharing of the available power.'], ['Ease of use', 'Compact, intuitive chargers anyone can use from day one.'], ['Speed', 'A fast, tidy installation for affordable everyday charging.'], ['Connectivity', 'Connected stations: manage and monitor them from the app, with an internet connection on site.']],
       brief: 'Your project at a glance', stB: n => `charging station${n > 1 ? 's' : ''}`, stP: n => `charging point${n > 1 ? 's' : ''}`, stK: 'power per point',
       prod: '02 — Our products', prodSub: (q, o) => `${q} station${q > 1 ? 's' : ''}${o ? ' · designed in ' + o : ''}`,
       kw: { mono36: '3.7 kW (single-phase)', mono74: '7.4 kW (single-phase)', tri11: '11 kW (three-phase)' },
-      f: { comp: 'Compatible with all electric and plug-in hybrid vehicles', p2: '2 simultaneous charging points', p1: '1 charging point', cab: 'Integrated Type 2 charging cable', sock: 'Type 2 socket (vehicle cable)', pow: 'Power: ', per: ' per point', dyn: 'Dynamic, smart power management', rfid: 'Access control with RFID badge', con: 'Connectivity: Wi-Fi, Bluetooth', base: 'Floor-standing station, ground mounting', fix: 'Mounting: ', ped: 'on pedestal', wall: 'wall-mounted (pedestal optional)', scr: 'Colour screen to follow charging', app: a => 'Controlled via the ' + a + ' app' },
+      f: { comp: 'Compatible with all electric and plug-in hybrid vehicles', p2: '2 simultaneous charging points', p1: '1 charging point', cab: 'Integrated Type 2 charging cable', sock: 'Type 2 socket (vehicle cable)', pow: 'Power: ', per: ' per point', dyn: 'Dynamic, smart power management', rfid: 'Access control with RFID badge', con: 'Connectivity: ', base: 'Floor-standing station, ground mounting', fix: 'Mounting: ', ped: 'on pedestal', wall: 'wall-mounted (pedestal optional)', scr: 'Colour screen to follow charging', app: a => 'Controlled via the ' + a + ' app' },
       appH: a => a + ' app',
-      inst: '03 — Your installation', instH: 'Everything included, from the switchboard to the charger.',
-      sc: { borne: n => `Charging station${n > 1 ? 's' : ''}`, ems: 'Energy management', emsSm: 'Smappee app / Smappee Dashboard', emsX: a => `${a} app / management portal`, cab: ['Cabling', 'Cabling'], elec: ['Electrical works', 'Connection to the switchboard and AC protection'], cert: ['Certification', 'Inspection of the installation by an approved inspection body (RGIE)*'], ped: ['Support — pedestal', 'Pedestal and ground fixing'], tr: ['Trenches', 'Trench in the ground, garden finishing not included'], lb: ['Load balancing', 'Dynamic sharing of power between the stations and the building'], emsr: ['EMS', 'Eniris SmartgridOne energy manager'], rfid: ['RFID badges', 'Additional access card for the station'], cc: ['Charging cable', 'Portable Type 2 charging cable'], sup: 'Extra', earth: ['Earthing compliance', 'Flat rate of €400 excl. VAT for up to 3 earth rods; + €60 excl. VAT per additional rod'], earthX: n => ` (including ${n} additional rod${n > 1 ? 's' : ''})` },
+      inst: '03 — Your installation', instH: 'What is planned, from the switchboard to the charger.',
+      sc: { borne: n => `Charging station${n > 1 ? 's' : ''}`, ems: 'Monitoring app', emsSm: 'Smappee app / Smappee Dashboard', emsX: a => `${a} app / management portal`, cab: ['Cabling', 'Cable between the switchboard and the station'], elec: ['Electrical works', 'Connection to the switchboard and AC protection'], cert: ['Certification', 'Inspection of the installation by an approved inspection body (RGIE)*'], ped: ['Support — pedestal', 'Pedestal and ground fixing'], tr: ['Trenches', 'Trench in the ground, garden finishing not included'], lb: ['Load balancing', 'Dynamic sharing of power between the stations and the building'], emsr: ['EMS', 'Eniris SmartgridOne energy manager'], rfid: ['RFID badges', 'Additional access card for the station'], cc: ['Charging cable', 'Portable Type 2 charging cable'], sup: 'Extra', earth: ['Earthing compliance', 'Flat rate of €400 excl. VAT for up to 3 earth rods; + €60 excl. VAT per additional rod'], earthX: n => ` (including ${n} additional rod${n > 1 ? 's' : ''})` },
       inc: 'Included', notInc: 'Not included', opt: 'Option', optNo: 'Option · not included', pc: 'pcs',
-      note: '* Subject to the electrical compliance of the building before our intervention and an earth resistance below 30 ohms.',
-      inv: '04 — Investment', invH: 'A clear, all-inclusive price.', invRow: 'Equipment and installation (excl. VAT)',
+      note: '* Subject to the electrical compliance of the building before our intervention and an earth resistance below 30 ohms.', note2: '** An internet connection must be available on site for the connectivity of the stations. It is at the client\'s expense.',
+      inv: '04 — Investment', invH: 'A clear price.', invRow: 'Equipment and installation (excl. VAT)',
       vatNote: 'VAT is <b>6 %</b> for a wall-mounted station at a home whose building is more than 10 years old. If the building is less than 10 years old or the station is installed on a pedestal, VAT is <b>21 %</b>. (VAT 20 % = France; other rates = Belgium)',
       pay: '05 — Payment terms', pay50: ['On signing the contract', 'After the electrical inspection of the installation'], pay20: ['On signing the contract', 'On delivery of the equipment and opening of the site', 'On closing of the site and approval by the inspection body'],
       validNote: v => `Offer valid for ${v} from its date of issue.`, per: { '2w': '2 weeks', '1m': '1 month', '2m': '2 months' }, perD: { '2w': 'two weeks', '1m': 'one month', '2m': 'two months' },
@@ -2751,8 +2772,8 @@ window.WG_INFRA_PH={cover:'data:image/jpeg;base64,/9j/4AAQSkZJRgABAQEAYABgAAD/2w
       ann: 'Appendix', cgv: 'General terms and conditions of sale', cont: '(continued)', empty: 'No charging station selected in the site details.',
     },
   };
-  // Garantie fabricant : Smappee 2 ans, Easee 5 ans, Alfen 2 ans, Zaptec Go 2 5 ans (2e valeur : compteur de gestion dynamique)
-  const DV_WARR = { Smappee: [2, 2], Alfen: [2, 2], Easee: [5, 3], Zaptec: [5, null] };
+  // Garantie fabricant : Smappee 2 ans, Easee 5 ans, Alfen 3 ans (gamme Plus : 36 mois), Zaptec Go 2 5 ans (2e valeur : compteur de gestion dynamique)
+  const DV_WARR = { Smappee: [2, 2], Alfen: [3, 2], Easee: [5, 3], Zaptec: [5, null] };
   const dvLang = () => { const l = (S.devis && S.devis.lang) || S.client.lang || 'fr'; return DV_T[l] ? l : 'fr'; };
   // anciennes valeurs (texte français) → codes
   const DV_PER = { '2 semaines': '2w', '1 mois': '1m', '2 mois': '2m', 'deux semaines': '2w', 'un mois': '1m', 'deux mois': '2m' };
@@ -2768,8 +2789,14 @@ window.WG_INFRA_PH={cover:'data:image/jpeg;base64,/9j/4AAQSkZJRgABAQEAYABgAAD/2w
     const models = INF ? [] : dd.models, n = INF ? 0 : dd.n, brands = INF ? [] : dd.brands;
     $('#dv-part').classList.toggle('hidden', !two);
     const cliP = BOR ? (c.r.clients || []).filter(x => x.qty > 0).map(x => { const m = (S.calc.cliMult || {})[x.name]; return { name: x.name.replace(/\s*\(retirée le [^)]*\)/i, '').replace(/ — sur poteau double$/, { fr: ' — sur poteau double', nl: ' — op dubbele sokkel', en: ' — on double pedestal' }[lang]).replace(/ — sur poteau$/, { fr: ' — sur poteau', nl: ' — op sokkel', en: ' — on pedestal' }[lang]), raw: x, qty: x.qty, eu: x.qty * x.during * (m != null ? m : (num(S.calc.mult) || 1.5)) }; }) : [];
+    // Options réellement chiffrées dans l'offre : les textes ne promettent jamais une option non incluse
+    const emsOn = !BOR && !!(dd.infra ? S.infraEms : S.ems), lbOn = !BOR && (emsOn || !!S.lb);
+    const solOn = b => lbOn && !dd.infra && (b === 'Smappee' && !emsOn ? !!(S.solar && S.solar.on && num(S.solar.kva) > 0) : !!S.solarExcess);
+    const DX = DV_DYN[lang], dynTxt = BOR ? DX.fBor : lbOn ? DX.fOn : DX.fOff;
+    const introOf = b => [(BT[b] || BT.Smappee).intro, BOR ? '' : lbOn ? DX.on : DX.off, solOn(b) ? DX.sol : ''].filter(Boolean).join(' ');
+    const appOf = b => ((BT[b] || {}).app || []).concat(lbOn ? [DX.aLb] : [], solOn(b) ? [DX.aSol] : []);
     const LG = window.WG_LOGOS || {}, logo = b => LG[String(b).toLowerCase()];
-    const B = DV_BRAND[brands[0]] || DV_BRAND.Smappee, BX = BT[brands[0]] || BT.Smappee;
+    const B = DV_BRAND[brands[0]] || DV_BRAND.Smappee;
     const date = (D.date || new Date().toISOString().slice(0, 10)).split('-').reverse().join('/');
     const rate = D.tva === 'auto' ? (S.offerType === 'domestique' && !pied ? 6 : 21) : num(D.tva);
     const ht = BOR ? cliP.reduce((s, x) => s + x.eu, 0) : c.total, tva = ht * rate / 100;
@@ -2849,14 +2876,14 @@ window.WG_INFRA_PH={cover:'data:image/jpeg;base64,/9j/4AAQSkZJRgABAQEAYABgAAD/2w
           <div style="display:flex;justify-content:space-between;font-size:10pt;color:#d1d5db;padding:4px 0"><span>${T.ht}</span><span>${eurL(ht)}</span></div>
           <div style="display:flex;justify-content:space-between;font-size:10pt;color:#d1d5db;padding:4px 0 8px;border-bottom:1px solid rgba(255,255,255,.15)"><span>${T.vat(rate)}</span><span>${eurL(tva)}</span></div>
           <div style="display:flex;justify-content:space-between;align-items:baseline;padding-top:8px"><span style="font-size:10pt">${T.ttc}</span><b style="display:inline;font-size:20pt">${eurL(ht + tva)}</b></div></div>
-        <div class="dv-chips">${T.chips.map(x => `<span class="dv-chip">✓ ${x}</span>`).join('')}</div></div></div>
+        </div></div>
       ${foot()}</section>`);
     // 2. We Green Mobility
     const ico = ['brain', 'check', 'clock', 'link'];
     P.push(`<section class="dv-page"><p class="dv-kick">01 — We Green Mobility</p><h2 class="dv-h">${T.h1}<small>${T.h1s}</small></h2>
-      <div class="dv-pillars">${T.pil.map((p, k) => `<div class="dv-pillar">${dvIco(ico[k])}<div><h4>${p[0]}</h4><p>${p[1]}</p></div></div>`).join('')}</div>
+      <div class="dv-pillars">${T.pil.map((p, k) => `<div class="dv-pillar">${dvIco(ico[k])}<div><h4>${p[0]}</h4><p>${k || lbOn ? p[1] : DX.pil}</p></div></div>`).join('')}</div>
       <div class="dv-sec"><p class="dv-kick">${T.brief}</p><div class="dv-stats">
-        ${INF ? `<div class="dv-stat"><b>${needT ? IX.yes : IX.no}</b><span>${IX.stT}</span></div><div class="dv-stat"><b>${nTD}</b><span>${IT.stTd(nTD)}</span></div><div class="dv-stat"><b>${(T.kw[S.infraConn || 'tri11'] || '').split(' ')[0]} kW</b><span>${T.stK}</span></div>`
+        ${INF ? `<div class="dv-stat"><b>${needT ? IX.yes : IX.no}</b><span>${IX.stT}</span></div><div class="dv-stat"><b>${nTD}</b><span>${IT.stTd(nTD)}</span></div><div class="dv-stat"><b>${(T.kw[dd.iconn] || '').split(' ')[0]} kW</b><span>${T.stK}</span></div>`
         : `<div class="dv-stat"><b>${n}</b><span>${T.stB(n)}</span></div>
         <div class="dv-stat"><b>${models.reduce((s, g) => s + g.qty * (g.m.points || 1), 0)}</b><span>${T.stP(n)}</span></div>
         <div class="dv-stat"><b>${[...new Set(models.flatMap(g => [...g.conns]))].map(k => (T.kw[k] || '').split(' ')[0]).join(' / ')} kW</b><span>${T.stK}</span></div>`}
@@ -2868,13 +2895,13 @@ window.WG_INFRA_PH={cover:'data:image/jpeg;base64,/9j/4AAQSkZJRgABAQEAYABgAAD/2w
       const m = g.m, br = DV_BRAND[m.brand] || {}, bt = BT[m.brand] || {}, ph = PHOTOS[m.id] || [], F = T.f;
       const cable = /cable|câble/i.test(m.name) && !/excl/i.test(m.name);
       const feats = [F.comp, (m.points > 1 ? F.p2 : F.p1), (cable ? F.cab : F.sock),
-        F.pow + [...g.conns].map(k => T.kw[k] || k).join(' / ') + (m.points > 1 ? F.per : ''), F.dyn, F.rfid,
-        F.con + (m.brand === 'Smappee' || m.brand === 'Alfen' || m.brand === 'Easee' ? ', 4G' : ''),
+        F.pow + [...g.conns].map(k => T.kw[k] || k).join(' / ') + (m.points > 1 ? F.per : ''), dynTxt, F.rfid,
+        ...(DV_CON[m.brand] ? [F.con + DV_CON[m.brand][lang === 'nl' ? 1 : 0]] : []),
         (m.base ? F.base : F.fix + ([...g.mounts].some(onPole) ? F.ped : F.wall)),
         ...(m.brand === 'Alfen' ? [F.scr] : []), F.app(br.app || m.brand)];
       const gcls = ph.length === 1 ? 'n1' : ph.length === 2 ? 'n2' : 'wide';
       const origin = (DV_ORIGIN[m.brand] || [])[LI];
-      const appImg = LG['app_' + m.brand.toLowerCase()], appList = (bt.app || []).map(t => `<li>${esc(t)}</li>`).join('');
+      const appImg = LG['app_' + m.brand.toLowerCase()], appList = appOf(m.brand).map(t => `<li>${esc(t)}</li>`).join('');
       P.push(`<section class="dv-page"><p class="dv-kick">${T.prod}${models.length > 1 ? ` · ${i + 1}/${models.length}` : ''}</p>
         <div class="dv-prod-head"><h2 class="dv-h">${esc(m.name)}<small>${T.prodSub(g.qty, origin)}</small></h2>${logo(m.brand) ? `<img src="${logo(m.brand)}" alt="${esc(m.brand)}">` : ''}</div>
         ${ph.length ? `<div class="dv-gal ${gcls}">${ph.map((u, k) => `<img src="${u}" alt="" class="${k ? '' : 'main'}">`).join('')}</div>` : ''}
@@ -2894,7 +2921,7 @@ window.WG_INFRA_PH={cover:'data:image/jpeg;base64,/9j/4AAQSkZJRgABAQEAYABgAAD/2w
       en: ['MID meter', 'Additional MID meter per station in the board (each station also has its own)', 'MID meter already built into the station', 'Included in the board', 'Not included in the board'] }[lang];
     const midOn = S.mid && !(isOld() && S.offerType === 'infrastructure'); // l'ancien calcul infrastructure ne chiffre pas le MID
     const midRow = [MI[0], midOn ? MI[1] : MI[2], midOn ? ok(MI[3]) : no(MI[4])];
-    const OPT = { fr: 'En option', nl: 'In optie', en: 'Optional' }[lang];
+    const earthT = T.sc.earth[1];
     const ccOn = !!(S.chargeCable && S.chargeCable.on && S.chargeCable.list.length), ccTxt = ccOn ? SC.cc[1] + ' · ' + S.chargeCable.list.map(x => `${num(x.qty || 1)} × ${lang === 'en' ? x.len : String(x.len).replace('.', ',')} m`).join(', ') : SC.cc[1] + (lang === 'en' ? ' · 5, 7.5 or 10 m' : lang === 'nl' ? ' · 5, 7,5 of 10 m' : ' · 5, 7,5 ou 10 m');
     const CP = { fr: ['Facturation par un CPO', 'Robocharge facture les utilisateurs externes et vous reverse leurs consommations · 7,50 € HTVA / mois / borne'], nl: ['Facturatie via een CPO', 'Robocharge factureert externe gebruikers en stort hun verbruik aan u terug · 7,50 € excl. btw / maand / laadpaal'], en: ['Billing by a CPO', 'Robocharge bills external users and pays their consumption back to you · €7.50 excl. VAT / month / station'] }[lang];
     const scopeInf = INF ? [
@@ -2913,32 +2940,32 @@ window.WG_INFRA_PH={cover:'data:image/jpeg;base64,/9j/4AAQSkZJRgABAQEAYABgAAD/2w
       ...(S.solar && S.solar.on ? [[R.sol[0], R.sol[1], ok(T.inc)]] : []),
       [R.urg[0], R.urg[1], ox(S.emergency && S.emergency.on, T.inc, T.optNo)], [R.fire[0], R.fire[1], ox(S.fire && S.fire.on, T.inc, T.optNo)],
       ...(grdOn ? [[R.grd[0], R.grd[1], ok(T.inc)]] : []),
-      [...T.sc.cert, S.certif ? ok(T.inc) : no(T.notInc)],
-      ...(S.earth ? [[T.sc.earth[0], T.sc.earth[1] + (num(S.earthExtra) > 0 ? T.sc.earthX(num(S.earthExtra)) : ''), ok(T.inc)]] : []),
+      [...T.sc.cert, S.certif ? ok(T.inc) : no(T.optNo)],
+      ...(S.earth ? [[T.sc.earth[0], earthT + (num(S.earthExtra) > 0 ? T.sc.earthX(num(S.earthExtra)) : ''), ok(T.inc)]] : []),
       ...(S.trench && S.trench.on ? [[...T.sc.tr, ok(T.inc)]] : []),
-      ...(models.length ? models.map(g => [T.sc.borne(g.qty), `${esc(g.m.name)} <span class="muted">· ${esc(g.m.brand)}</span>`, ok(g.qty + ' ' + T.pc)]) : [[R.bor[0], R.bor[1], no(T.notInc)]]),
+      ...(models.length ? models.map(g => [T.sc.borne(g.qty), `${esc(g.m.name)} <span class="muted">· ${esc(g.m.brand)}</span>`, ok(g.qty + ' ' + T.pc)]) : [[R.bor[0], R.bor[1] + ' **', no(T.notInc)]]),
       ...S.supps.filter(s => s.desc).map(s => [T.sc.sup, esc(s.desc), ok(T.inc)]),
     ] : null;
     const BT3 = { fr: ['Câble du TD jusqu\'à chaque borne, posé et raccordé', 'Infrastructure du parking', 'Non comprise : fait l\'objet d\'un devis séparé'], nl: ['Kabel van het verdeelbord tot elke laadpaal, geplaatst en aangesloten', 'Infrastructuur van de parking', 'Niet inbegrepen: aparte offerte'], en: ['Cable from the board to each station, laid and connected', 'Car park infrastructure', 'Not included: covered by a separate quotation'] }[lang];
     const scopeBor = BOR ? [
-      ...models.map(g => [SC.borne(g.qty), `${esc(g.m.name)} <span class="muted">· ${esc(g.m.brand)}</span>`, ok(g.qty + ' ' + T.pc)]),
-      [SC.cab[0], BT3[0], ok(T.inc)], [...SC.elec, ok(T.inc)], [...SC.ped, pied ? ok(T.inc) : no(T.opt)],
-      [BT3[1], BT3[2], no(T.notInc)], [...SC.cert, no(T.notInc)], [...SC.rfid, no(T.optNo)], [...SC.cc, no(OPT)],
+      ...models.map(g => [SC.borne(g.qty), `${esc(g.m.name)} <span class="muted">· ${esc(g.m.brand)}</span> **`, ok(g.qty + ' ' + T.pc)]),
+      [SC.cab[0], BT3[0], ok(T.inc)], [...SC.elec, ok(T.inc)], [...SC.ped, pied ? ok(T.inc) : no(T.optNo)],
+      [BT3[1], BT3[2], no(T.notInc)], [...SC.cert, no(T.optNo)], [...SC.rfid, no(T.optNo)], [...SC.cc, no(T.optNo)],
     ] : null;
     const scope = scopeInf || scopeBor || [
       ...models.map(g => [SC.borne(g.qty), `${esc(g.m.name)} <span class="muted">· ${esc(g.m.brand)}</span>`, ok(g.qty + ' ' + T.pc)]),
-      ...(INF && !models.length ? [] : [[SC.ems, brands[0] === 'Smappee' ? SC.emsSm : esc(SC.emsX(B.app)), ok(T.inc)]]),
+      ...(INF && !models.length ? [] : [[SC.ems, (brands[0] === 'Smappee' ? SC.emsSm : esc(SC.emsX(B.app))) + ' **', ok(T.inc)]]),
       [...SC.cab, ok(T.inc)],
       [...SC.elec, ok(T.inc)],
-      [...SC.cert, S.certif ? ok(T.inc) : no(T.notInc)],
-      ...(S.earth ? [[SC.earth[0], SC.earth[1] + (num(S.earthExtra) > 0 ? SC.earthX(num(S.earthExtra)) : ''), ok(T.inc)]] : []),
-      ...(INF ? [] : [[...SC.ped, pied ? ok(T.inc) : no(T.opt)]]),
-      [...SC.tr, trenchM ? ok(T.inc) : no(T.notInc)],
+      [...SC.cert, S.certif ? ok(T.inc) : no(T.optNo)],
+      ...(S.earth ? [[SC.earth[0], earthT + (num(S.earthExtra) > 0 ? SC.earthX(num(S.earthExtra)) : ''), ok(T.inc)]] : []),
+      ...(INF ? [] : [[...SC.ped, pied ? ok(T.inc) : no(T.optNo)]]),
+      [...SC.tr, trenchM ? ok(T.inc) : no(T.optNo)],
       ...(S.offerType === 'industriel' ? [midRow] : []),
-      [...SC.lb, S.lb ? ok(T.inc) : no(T.optNo)],
+      [SC.lb[0], SC.lb[1] + (emsOn ? DX.byEms : ''), lbOn ? ok(T.inc) : no(T.optNo)], // l'EMS fait aussi le load balancing
       [...SC.emsr, (S.offerType === 'infrastructure' ? S.infraEms : S.ems) ? ok(T.inc) : no(T.optNo)],
-      ...(INF ? [] : [[...SC.rfid, num(S.rfid) ? ok(num(S.rfid) + ' ' + T.pc) : no(T.optNo)], [SC.cc[0], ccTxt, ccOn ? ok(T.inc) : no(OPT)]]),
-      ...(S.offerType === 'domestique' ? [[CP[0], CP[1], S.cpoDom ? ok(T.inc) : no(T.notInc)]] : []),
+      ...(INF ? [] : [[...SC.rfid, num(S.rfid) ? ok(num(S.rfid) + ' ' + T.pc) : no(T.optNo)], [SC.cc[0], ccTxt, ccOn ? ok(T.inc) : no(T.optNo)]]),
+      ...(S.offerType === 'domestique' ? [[CP[0], CP[1], S.cpoDom ? ok(T.inc) : no(T.optNo)]] : []),
       ...S.supps.filter(s => s.desc).map(s => [SC.sup, esc(s.desc), ok(T.inc)]),
     ];
     // Offre détaillée : prix client HTVA par poste (commission répartie dans les postes, main d'œuvre à part) ; la somme = total du devis
@@ -2952,7 +2979,7 @@ window.WG_INFRA_PH={cover:'data:image/jpeg;base64,/9j/4AAQSkZJRgABAQEAYABgAAD/2w
         c.lines.forEach(l => {
           const v = l.sell + (l.sell - l.buy) * pct, k = l.code || '', g = l.g; if (!v) return;
           if (g === 'Suppléments') { const nm = esc(l.des); let r = scope.find(x => x[0] === SC.sup && x[1] === nm) || supR[nm]; if (!r) r = supR[nm] = [SC.sup, nm, ok(T.inc)]; if (!scope.includes(r)) scope.push(r); return put(r, v); }
-          if (l.m1) return to([CP[0]], v);
+          if (l.m1 && k === 'BOR-062') return to([CP[0]], v);
           if (g === 'Main d\'œuvre' || /^BOR-21[01]$/.test(k)) return put(MOR, v);
           if (g === 'Travaux GRD') { if (!scope.some(x => x[0] === R.grd[0])) scope.push(GRDR); return to([R.grd[0]], v); }
           if (/^BOR-(203|204|094)$/.test(k)) return to([SC.cert[0]], v);
@@ -2969,24 +2996,26 @@ window.WG_INFRA_PH={cover:'data:image/jpeg;base64,/9j/4AAQSkZJRgABAQEAYABgAAD/2w
           if (/^BOR-(066|070|071|072)$/.test(k)) return to([SC.rfid[0], SC.elec[0]], v);
           if (/^BOR-(051|054|064|065|07[3-9]|08[01]|21[234])$/.test(k)) return to([SC.ped[0], SC.elec[0]], v);
           if (g === 'Bornes' || /^BOR-(067|044|052)$/.test(k)) return put(scope[Math.max(0, models.findIndex(m => m.m.id === k))], v);
-          if (g === 'Load balancing / EMS') return to([SC.emsr[0], SC.lb[0], SC.ems, SC.elec[0]], v);
+          if (g === 'Load balancing / EMS') return to(/^CAB-/.test(k) ? [SC.cab[0]] : [SC.emsr[0], SC.lb[0], SC.elec[0]], v);
           if (g === 'Câbles & pose' || g === 'Data') return to([SC.cab[0]], v);
           return to([SC.elec[0]], v);
         });
       }
       if (amt.has(OTH)) scope.push(OTH);
       if (amt.has(MOR)) scope.push(MOR);
-      const cents = scope.map(r => Math.round((amt.get(r) || 0) * 100)), diff = Math.round(+ht.toFixed(2) * 100) - cents.reduce((s, x) => s + x, 0), big = cents.indexOf(Math.max(...cents)); if (diff && big >= 0) cents[big] += diff;
+      const cents = scope.map(r => Math.round((amt.get(r) || 0) * 100)), diff = Math.round(+new Intl.NumberFormat('en-US', { maximumFractionDigits: 2, useGrouping: false }).format(ht) * 100) - // même arrondi que le total affiché
+         cents.reduce((s, x) => s + x, 0), big = cents.indexOf(Math.max(...cents)); if (diff && big >= 0) cents[big] += diff;
       scope.forEach((r, i) => { r[3] = cents[i] ? eurL(cents[i] / 100) : ''; });
     }
     P.push(`<section class="dv-page"><p class="dv-kick">${T.inst}</p><h2 class="dv-h">${INF ? IX.instH : T.instH}</h2>
-      <p class="dv-p">${esc(INF ? IT.intro : BX.intro)}</p>
+      <p class="dv-p">${esc(INF ? IT.intro : introOf(brands[0]))}</p>
       <table class="dv-scope${DET ? ' dv-det' : ''}">${DET ? `<tr><th colspan="3"></th><th>${dt[0]}</th></tr>` : ''}${scope.map(r => `<tr><td>${r[0]}</td><td>${r[1]}</td><td>${r[2]}</td>${DET ? `<td>${r[3]}</td>` : ''}</tr>`).join('')}${DET ? `<tr class="tot"><td>${T.ht}</td><td></td><td></td><td>${eurL(ht)}</td></tr>` : ''}</table>
-      <p class="dv-note">${T.note}</p>
+      <p class="dv-note">${T.note}<br>${T.note2}</p>
       <div class="dv-fill${INF ? ' dv-fill2' : ''}" data-scene="2"></div>
       ${foot()}</section>`);
     // 5. Investissement, paiement, délais, garanties
-    const pay = D.pay === '20' ? [['20 %', T.pay20[0]], ['60 %', T.pay20[1]], ['20 %', T.pay20[2]]] : [['50 %', T.pay50[0]], ['50 %', T.pay50[1]]];
+    const certOn = S.certif && !BOR, endT = { fr: 'Quand les travaux sont finis', nl: 'Wanneer de werken klaar zijn', en: 'When the works are finished' }[lang]; // sans certification dans l'offre : le solde ne dépend pas de l'organisme de contrôle
+    const pay = D.pay === '20' ? [['20 %', T.pay20[0]], ['60 %', T.pay20[1]], ['20 %', certOn ? T.pay20[2] : endT]] : [['50 %', T.pay50[0]], ['50 %', certOn ? T.pay50[1] : endT]];
     const warr = [...new Set(models.map(g => g.m.brand))].map(b => { const w = (DV_WARR[b] || [])[0]; return `<div class="dv-card"><b>${w ? T.yrs(w) : '—'}</b>${esc(T.warB(b, !!w))}</div>`; }).join('')
       + (S.lb && !BOR && (DV_WARR[brands[0]] || [])[1] ? `<div class="dv-card"><b>${T.yrs(DV_WARR[brands[0]][1])}</b>${T.warM}</div>` : '') + `<div class="dv-card"><b>${T.yrs(2)}</b>${T.warI}</div>`;
     P.push(`<section class="dv-page"><p class="dv-kick">${T.inv}</p><h2 class="dv-h">${T.invH}</h2>
@@ -3012,9 +3041,12 @@ window.WG_INFRA_PH={cover:'data:image/jpeg;base64,/9j/4AAQSkZJRgABAQEAYABgAAD/2w
       ${foot()}</section>`);
     $('#dv-doc').innerHTML = models.length || INF ? P.join('') : `<div class="card"><p class="tag" style="margin:0">${T.empty}</p></div>`;
     // Page « Votre installation » trop longue : on resserre le tableau, on retire l'image, puis on réduit encore, pour rester sur une page A4
-    { const tb = $('#dv-doc .dv-scope'), pg = tb && tb.closest('.dv-page'), over = () => pg.offsetHeight > pg.offsetWidth * 297 / 210 + 2; if (pg) { if (over()) tb.classList.add('dv-cp'); if (over()) { const im = pg.querySelector('.dv-fill'); if (im) im.remove(); } if (over()) tb.classList.add('dv-xs'); if (over()) tb.classList.add('dv-xs2'); } }
+    // (refait après le chargement de la police et des images, qui changent la hauteur)
+    const fit = () => { $$('#dv-doc .dv-gal').forEach(g => { const pp = g.closest('.dv-page'), one = g.classList.contains('n1'); for (const h of [47, 42, 36]) if (pp.offsetHeight > pp.offsetWidth * 297 / 210 + 2) g.style.gridAutoRows = (one ? 2 * h : h) + 'mm'; }); // page produit trop longue : photos un peu plus petites
+      const tb = $('#dv-doc .dv-scope'), pg = tb && tb.closest('.dv-page'), over = () => pg.offsetHeight > pg.offsetWidth * 297 / 210 + 2; if (pg) { if (over()) tb.classList.add('dv-cp'); if (over()) { const im = pg.querySelector('.dv-fill'); if (im) im.remove(); } if (over()) tb.classList.add('dv-xs'); if (over()) tb.classList.add('dv-xs2'); } };
+    fit();
     // CGV : mise en page après chargement de la police (sinon le découpage des pages est faux)
-    const finish = () => { $$('#dv-doc .dv-cgv').forEach(x => x.closest('.dv-page').remove()); if (models.length || INF) dvCgv(foot);
+    const finish = () => { fit(); $$('#dv-doc .dv-cgv').forEach(x => x.closest('.dv-page').remove()); if (models.length || INF) dvCgv(foot);
       const feet = $$('#dv-doc .dv-foot span:last-child'); feet.forEach((s, i) => { s.textContent = (i + 1) + ' / ' + feet.length; }); };
     finish(); if (document.fonts && document.fonts.status !== 'loaded') document.fonts.ready.then(finish);
     // Photos d'ambiance : on écarte les photos produit sur fond blanc (bords clairs) pour la couverture et les visuels pleine largeur
@@ -3022,6 +3054,7 @@ window.WG_INFRA_PH={cover:'data:image/jpeg;base64,/9j/4AAQSkZJRgABAQEAYABgAAD/2w
       const s1 = $('#dv-doc .dv-fill[data-scene="1"]'), s2 = $('#dv-doc .dv-fill[data-scene="2"]');
       if (s1) s1.innerHTML = GEN.p1 ? `<img src="${GEN.p1}" alt="">` : '';
       if (s2) s2.innerHTML = [GEN.p2, GEN.p3].filter(Boolean).map(u => `<img src="${u}" alt="">`).join('');
+      fit();
       return;
     }
     const all = models.flatMap(g => PHOTOS[g.m.id] || []);
@@ -3058,13 +3091,14 @@ window.WG_INFRA_PH={cover:'data:image/jpeg;base64,/9j/4AAQSkZJRgABAQEAYABgAAD/2w
         else if (el.classList.contains('dv-fill')) el.style.display = 'none';
         else el.style.backgroundImage = 'none';
       });
+      fit();
     });
   }
   // ---------- Conditions générales de vente (annexe du devis, texte We Green Energy 2026) ----------
   // Conditions générales de vente We Green Energy SRL — adaptées aux bornes de recharge (FR / NL ; EN = traduction)
   const CGV_FR = [
     ['Article 1 – Conditions de vente', ['Les présentes conditions générales de vente s\'appliquent aux offres et contrats relatifs à la vente et la livraison par We Green Energy Europe (ci-après We Green) de produits, services, travaux et aux paiements à We Green. Le client est réputé les accepter du seul fait de sa commande. Les dérogations aux présentes conditions générales de vente, même si mentionnées sur les documents émanant du client, nous sont seulement opposables si nous les avons confirmées par écrit. Même dans ce cas, nos conditions générales de vente restent d\'application pour tous les autres points.']],
-    ['Article 2 – Prix et validité de l\'offre', ['L\'offre est valable pendant 2 semaines à compter de la date de réception. La commande n\'est valable qu\'après confirmation par le client dans un délai de 2 semaines. L\'offre peut être confirmée de la manière suivante : en signant l\'offre (signature et « lu et approuvé » sur la page correspondante), ou par e-mail en réponse à l\'e-mail de We Green avec le devis en pièce jointe, accompagné d\'une confirmation écrite de l\'acceptation du devis par le client. Si le devis n\'est plus valide, il doit être actualisé par votre personne de contact. Le devis comprend toutes les heures de travail et tous les matériaux nécessaires pour l\'installation complète de la ou des bornes de recharge décrites dans l\'offre.']],
+    ['Article 2 – Prix et validité de l\'offre', ['L\'offre est valable pendant la durée indiquée en première page, à compter de sa date d\'édition. La commande n\'est valable qu\'après confirmation par le client dans ce délai. L\'offre peut être confirmée de la manière suivante : en signant l\'offre (signature et « lu et approuvé » sur la page correspondante), ou par e-mail en réponse à l\'e-mail de We Green avec le devis en pièce jointe, accompagné d\'une confirmation écrite de l\'acceptation du devis par le client. Si le devis n\'est plus valide, il doit être actualisé par votre personne de contact. Le devis comprend toutes les heures de travail et tous les matériaux nécessaires pour l\'installation complète de la ou des bornes de recharge décrites dans l\'offre.']],
     ['Article 3 – Paiement et conditions de facturation', ['Sauf indication contraire dans l\'offre de vente, les conditions de paiement sont les suivantes : à la signature du contrat : 20 % ; à la livraison des marchandises et l\'ouverture du chantier : 60 % ; à la clôture du chantier et la réception par l\'organisme de contrôle : 20 %.', 'Le paiement de potentiels frais d\'étude et/ou tout frais d\'intervention de la part du gestionnaire de réseau (ORES, Sibelga, Fluvius, etc.) est toujours à charge du client. Les frais d\'emplacement de réservation de parking sont toujours à charge du client, et ladite réservation doit être effectuée par le client.']],
     ['Article 4 – Exécution de l\'installation et conditions de placement', ['Les délais de livraison et d\'installation sont donnés à titre indicatif. L\'acheteur ne peut se prévaloir d\'un retard de livraison ou d\'installation pour annuler sa commande ou réclamer une quelconque indemnité. Le vendeur n\'est pas responsable des intempéries, des cas de force majeure au sens large, des mesures imposées par une pandémie, etc.', 'Au moment de la livraison, l\'emplacement doit être facilement accessible et le déchargement doit être possible. Un espace de stationnement est nécessaire devant le chantier pour permettre la livraison et l\'installation. Le cas échéant, le client doit prendre les dispositions nécessaires avec la police et les autorités locales concernées pour libérer l\'espace nécessaire, à ses frais. Pour l\'intervention électrique, l\'espace devant les tableau(x) et compteur(s) électriques doit être libre.', 'Si les matériels proposés ne sont plus disponibles, We Green proposera une borne ou un matériel alternatif à un coût et avec des performances équivalents ou supérieurs.', 'Le pilotage et le suivi à distance de la borne nécessitent une connexion internet (Wi-Fi, câble réseau ou 4G selon le modèle) à l\'emplacement de la borne. On ne peut assurer une connexion internet stable dans le temps car c\'est un facteur qui n\'est pas de la responsabilité de We Green.', 'La validation de l\'installation et la réception par l\'organisme de contrôle sont incluses dans l\'offre de We Green lorsqu\'elles y sont mentionnées, sous réserve de la conformité électrique du bâtiment et d\'une mesure de terre conforme lors du passage de notre électricien. La résistance de terre doit être inférieure à 30 ohms pour une installation électrique conforme. Si la résistance de terre est supérieure à 30 ohms, un supplément s\'applique pour la mise en conformité de la terre : forfait de 400 € HTVA pour 3 piquets de terre maximum, + 60 € HTVA par piquet supplémentaire.', 'L\'installation électrique existante du client doit être conforme au RGIE. Le remplacement du différentiel général ou de tout autre élément non conforme de l\'installation existante n\'est pas inclus dans l\'offre ; s\'il s\'avère nécessaire, il sera facturé en supplément.','Si l\'exécution des travaux se situe en dehors du délai d\'installation prévu par We Green dû à un contretemps du côté du client et que les prix des matières premières ont augmenté, le prix pourra être renégocié entre les parties.']],
     ['Article 5 – Garantie', ['Sauf indication contraire, les garanties sont les suivantes : garantie de la borne de recharge selon le fabricant (indiquée dans l\'offre, par exemple 2 ans pour une borne Smappee) ; garantie de 2 ans sur l\'installation et les composants électriques.', 'Pendant la période de garantie, nous nous engageons à fournir ou à payer les pièces de rechange ou l\'équipement nécessaires à la réparation de toute défaillance mécanique ou électrique du produit couvert dans le cadre d\'une utilisation normale. Des pièces du même type et de la même qualité ne provenant pas du fabricant d\'origine peuvent être utilisées si les pièces du fabricant d\'origine ne sont pas disponibles. En cas de réparation, nous nous réservons le droit de remplacer le produit par un autre ayant des caractéristiques et des fonctionnalités identiques ou supérieures. Si le produit est remplacé, la période de garantie reste inchangée.', 'Le produit n\'est pas couvert par la garantie s\'il a été remis à neuf par le client en utilisant des pièces autres que les pièces d\'origine du fabricant. L\'entretien, la réparation ou le remplacement requis pour toute raison autre que l\'utilisation normale ne sont pas couverts par la garantie.', 'L\'intervention de We Green dans le remplacement de marchandises est gratuite pendant 2 ans, et sera facturée en régie pendant le reste de la période de garantie des marchandises. La reconnexion de la borne à internet en cas de déconnexion (changement de box, de réseau Wi-Fi ou de mot de passe…) n\'est pas incluse dans ce service et sera facturée au prix de 80 € + déplacement (prix au km selon le barème kilométrique).']],
@@ -3079,7 +3113,7 @@ window.WG_INFRA_PH={cover:'data:image/jpeg;base64,/9j/4AAQSkZJRgABAQEAYABgAAD/2w
   ];
   const CGV_NL = [
     ['Artikel 1 – Verkoopvoorwaarden', ['Deze algemene verkoopvoorwaarden zijn van toepassing op alle aanbiedingen en overeenkomsten met betrekking tot de verkoop en levering van producten, diensten en werkzaamheden door We Green Energy Europe (hierna "We Green"), evenals op betalingen aan We Green. De klant wordt geacht deze voorwaarden te aanvaarden door het plaatsen van een bestelling. Afwijkingen van deze algemene voorwaarden, zelfs indien vermeld op documenten van de klant, zijn slechts bindend indien schriftelijk bevestigd door We Green. In dat geval blijven deze algemene voorwaarden van toepassing op alle andere punten.']],
-    ['Artikel 2 – Prijs en geldigheid van de offerte', ['De offerte is geldig gedurende 2 weken vanaf de datum van ontvangst. De bestelling is pas geldig na bevestiging door de klant binnen deze termijn. Bevestiging kan plaatsvinden door ondertekening van de offerte (met handtekening en de vermelding "gelezen en goedgekeurd") of per e-mail als antwoord op de e-mail van We Green met de offerte in bijlage, vergezeld van een schriftelijke bevestiging van de klant. Indien de offerte niet meer geldig is, dient deze te worden bijgewerkt door uw contactpersoon. De offerte omvat alle werkuren en materialen die nodig zijn voor de volledige installatie van de laadpaal of laadpalen beschreven in de offerte.']],
+    ['Artikel 2 – Prijs en geldigheid van de offerte', ['De offerte is geldig gedurende de termijn vermeld op de eerste pagina, vanaf de datum van opmaak. De bestelling is pas geldig na bevestiging door de klant binnen deze termijn. Bevestiging kan plaatsvinden door ondertekening van de offerte (met handtekening en de vermelding "gelezen en goedgekeurd") of per e-mail als antwoord op de e-mail van We Green met de offerte in bijlage, vergezeld van een schriftelijke bevestiging van de klant. Indien de offerte niet meer geldig is, dient deze te worden bijgewerkt door uw contactpersoon. De offerte omvat alle werkuren en materialen die nodig zijn voor de volledige installatie van de laadpaal of laadpalen beschreven in de offerte.']],
     ['Artikel 3 – Betaling en facturatievoorwaarden', ['Tenzij anders vermeld, gelden de volgende betalingsvoorwaarden: bij ondertekening van het contract: 20 %; bij levering van de goederen en de opening van de werf: 60 %; bij de afsluiting van de werf en de keuring door de controle-instantie: 20 %.', 'Mogelijke kosten voor studies en/of interventies door de netbeheerder (ORES, Sibelga, Fluvius, enz.) zijn altijd ten laste van de klant. De kosten voor het reserveren van een parkeerplaats zijn steeds ten laste van de klant, en de reservering zelf moet door de klant worden uitgevoerd.']],
     ['Artikel 4 – Uitvoering van de installatie en plaatsingsvoorwaarden', ['De leverings- en installatietermijnen zijn indicatief. De koper kan geen aanspraak maken op annulering van de bestelling of enige schadevergoeding wegens vertraging in levering of installatie. De verkoper is niet verantwoordelijk voor weersomstandigheden, overmacht in ruime zin, pandemieën, enz.', 'Bij levering moet de locatie gemakkelijk toegankelijk zijn en moet het lossen mogelijk zijn. Er is een parkeerplaats nodig voor de werf voor levering en installatie. Indien nodig dient de klant de nodige regelingen te treffen met de politie en lokale autoriteiten om de benodigde ruimte vrij te maken, op eigen kosten. Voor elektrische interventies moet de ruimte voor de elektrische borden en meters vrij zijn.', 'Indien de voorgestelde materialen niet meer beschikbaar zijn, zal We Green een alternatieve laadpaal of alternatief materiaal voorstellen met gelijke of betere kosten en prestaties.', 'De bediening en opvolging op afstand van de laadpaal vereisen een internetverbinding (wifi, netwerkkabel of 4G afhankelijk van het model) op de locatie van de laadpaal. Een stabiele internetverbinding in de tijd kan niet worden gegarandeerd, aangezien dit buiten de verantwoordelijkheid van We Green valt.', 'De goedkeuring van de installatie door de controle-instantie is inbegrepen in de offerte van We Green wanneer ze erin vermeld staat, op voorwaarde van elektrische conformiteit van het gebouw en een conforme aardingsmeting tijdens het bezoek van onze elektricien. De aardingsweerstand moet lager zijn dan 30 ohm voor een conforme elektrische installatie. Indien de aardingsweerstand hoger is dan 30 ohm, is een toeslag van toepassing voor het conform maken van de aarding: forfait van € 400 exclusief btw voor maximaal 3 aardingspennen, + € 60 exclusief btw per extra pen.', 'De bestaande elektrische installatie van de klant moet conform het AREI zijn. De vervanging van de hoofdverliesstroomschakelaar of van elk ander niet-conform onderdeel van de bestaande installatie is niet inbegrepen in de offerte; indien nodig wordt dit als supplement gefactureerd.','Indien de uitvoering van de werkzaamheden buiten de geplande installatietermijn van We Green valt vanwege een vertraging aan de kant van de klant en de prijzen van grondstoffen zijn gestegen, kan de prijs opnieuw worden onderhandeld tussen de partijen.']],
     ['Artikel 5 – Garantie', ['Tenzij anders vermeld, gelden de volgende garanties: garantie op de laadpaal volgens de fabrikant (vermeld in de offerte, bijvoorbeeld 2 jaar voor een Smappee-laadpaal); 2 jaar garantie op de installatie en de elektrische componenten.', 'Tijdens de garantieperiode verbinden wij ons ertoe om de nodige reserveonderdelen of apparatuur te leveren of de kosten ervan te dragen voor de reparatie van mechanische of elektrische defecten van het product in het kader van normaal gebruik. Onderdelen van hetzelfde type en kwaliteit die niet van de originele fabrikant afkomstig zijn, kunnen worden gebruikt als originele onderdelen niet beschikbaar zijn. In geval van herstelling behouden wij ons het recht voor om het product te vervangen door een ander product met gelijke of betere kenmerken en functionaliteiten. Indien het product wordt vervangen, blijft de oorspronkelijke garantieperiode van toepassing en wordt deze niet verlengd.', 'Het product valt niet onder de garantie als het door de klant werd hersteld met onderdelen die niet van de originele fabrikant afkomstig zijn. Onderhoud, herstellingen of vervangingen om een andere reden dan normaal gebruik vallen niet onder de garantie.', 'De tussenkomst van We Green bij het vervangen van goederen is gratis gedurende de eerste 2 jaar, en wordt nadien aangerekend volgens regietarief voor de resterende duur van de productgarantie. De herverbinding van de laadpaal met het internet in geval van ontkoppeling (nieuwe router, ander wifi-netwerk of wachtwoord…) valt niet onder deze dienst en wordt gefactureerd aan 80 € + verplaatsingskosten (prijs per km volgens het wettelijk kilometerforfait).']],
@@ -3094,7 +3128,7 @@ window.WG_INFRA_PH={cover:'data:image/jpeg;base64,/9j/4AAQSkZJRgABAQEAYABgAAD/2w
   ];
   const CGV_EN = [
     ['Article 1 – Terms of sale', ['These general terms and conditions of sale apply to offers and contracts relating to the sale and delivery by We Green Energy Europe (hereinafter "We Green") of products, services and works, and to payments to We Green. The client is deemed to accept them by the mere fact of placing an order. Departures from these general terms and conditions, even if mentioned on documents issued by the client, are only binding on us if we have confirmed them in writing. Even in that case, our general terms and conditions remain applicable on all other points.']],
-    ['Article 2 – Price and validity of the offer', ['The offer is valid for 2 weeks from the date of receipt. The order is only valid after confirmation by the client within 2 weeks. The offer can be confirmed by signing it (signature and "read and approved" on the corresponding page), or by e-mail in reply to We Green\'s e-mail with the quotation attached, together with the client\'s written confirmation that the quotation is accepted. If the quotation is no longer valid, it must be updated by your contact person. The quotation includes all working hours and materials required for the complete installation of the charging station(s) described in the offer.']],
+    ['Article 2 – Price and validity of the offer', ['The offer is valid for the period stated on the first page, from its date of issue. The order is only valid after confirmation by the client within that period. The offer can be confirmed by signing it (signature and "read and approved" on the corresponding page), or by e-mail in reply to We Green\'s e-mail with the quotation attached, together with the client\'s written confirmation that the quotation is accepted. If the quotation is no longer valid, it must be updated by your contact person. The quotation includes all working hours and materials required for the complete installation of the charging station(s) described in the offer.']],
     ['Article 3 – Payment and invoicing terms', ['Unless otherwise stated in the sales offer, the payment terms are as follows: on signing the contract: 20 %; on delivery of the goods and opening of the site: 60 %; on closing of the site and approval by the inspection body: 20 %.', 'Any study fees and/or intervention fees charged by the grid operator (ORES, Sibelga, Fluvius, etc.) are always borne by the client. Parking reservation costs are always borne by the client, and the reservation must be made by the client.']],
     ['Article 4 – Execution of the installation and installation conditions', ['Delivery and installation times are given for information only. The buyer may not invoke a delay in delivery or installation to cancel the order or claim any compensation. The seller is not responsible for bad weather, force majeure in the broad sense, measures imposed because of a pandemic, etc.', 'At the time of delivery, the location must be easily accessible and unloading must be possible. A parking space is required in front of the site for delivery and installation. Where necessary, the client must make the necessary arrangements with the police and the local authorities concerned to free up the required space, at the client\'s expense. For the electrical work, the space in front of the electrical switchboard(s) and meter(s) must be clear.', 'If the proposed equipment is no longer available, We Green will propose an alternative charging station or equipment at an equivalent or better cost and performance.', 'Remote control and monitoring of the charging station require an internet connection (Wi-Fi, network cable or 4G depending on the model) at the station\'s location. A stable internet connection over time cannot be guaranteed, as this factor is not the responsibility of We Green.', 'Validation of the installation and approval by the inspection body are included in We Green\'s offer when mentioned in it, subject to the electrical compliance of the building and a compliant earth measurement during our electrician\'s visit. The earth resistance must be below 30 ohms for a compliant electrical installation. If it is above 30 ohms, a surcharge applies to bring the earthing into compliance: a flat rate of €400 excl. VAT for up to 3 earth rods, plus €60 excl. VAT per additional rod.', 'The client\'s existing electrical installation must comply with the RGIE. Replacement of the main residual current device or of any other non-compliant part of the existing installation is not included in the offer; if required, it will be invoiced as an extra.','If the work is carried out outside the installation period planned by We Green because of a delay on the client\'s side and raw material prices have increased, the price may be renegotiated between the parties.']],
     ['Article 5 – Warranty', ['Unless otherwise stated, the warranties are as follows: charging station warranty according to the manufacturer (stated in the offer, e.g. 2 years for a Smappee station); 2 years on the installation and the electrical components.', 'During the warranty period, we undertake to supply or pay for the spare parts or equipment needed to repair any mechanical or electrical failure of the covered product under normal use. Parts of the same type and quality not originating from the original manufacturer may be used if original parts are not available. In the event of repair, we reserve the right to replace the product with another having identical or better characteristics and functions. If the product is replaced, the warranty period remains unchanged.', 'The product is not covered by the warranty if it has been refurbished by the client using parts other than the manufacturer\'s original parts. Maintenance, repair or replacement required for any reason other than normal use is not covered by the warranty.', 'We Green\'s intervention to replace goods is free of charge for 2 years and will be charged on a time-and-materials basis for the rest of the goods\' warranty period. Reconnecting the charging station to the internet after a disconnection (new router, Wi-Fi network or password…) is not included in this service and will be charged at €80 plus travel (price per km according to the mileage scale).']],
@@ -3967,7 +4001,7 @@ window.WG_INFRA_PH={cover:'data:image/jpeg;base64,/9j/4AAQSkZJRgABAQEAYABgAAD/2w
     tgbtDist: ['Distance TGBT client → TGBT bornes', 'Longueur réelle du câble entre les deux tableaux, montées et descentes comprises. Elle sert à choisir la section du câble et le chemin de câble.'],
     trayLen: ['Chemin de câble à prévoir', 'Longueur totale à poser dans le parking, mesurée une seule fois sur le plan, même si plusieurs câbles passent dans le même chemin.\n\n• Ne comptez pas les chemins de câble déjà en place.\n• 0 = tout existe déjà.\n• Trajets dans deux directions : additionnez-les.\n\nLa suggestion = arrivée du TGBT bornes + tableau le plus éloigné, avec ses places. Les câbles sont comptés à part, chacun avec sa distance.'],
     rfid: ['Badges RFID', 'Cartes pour autoriser la charge. 1 badge est fourni avec chaque borne.'],
-    cpoDom: ['Facturation par un CPO', 'Un opérateur (CPO, ex. Robocharge) facture les utilisateurs externes et reverse l\'énergie au client chaque mois.\n\n• Oui : « Inclus » dans le devis, + 100 € HTVA pour l\'activation, une seule fois par offre, sans marge ajoutée.\n• Non : « Non inclus » dans le devis.\n\nL\'abonnement (7,50 € HTVA / mois / borne) n\'est pas compté dans le total.'],
+    cpoDom: ['Facturation par un CPO', 'Un opérateur (CPO, ex. Robocharge) facture les utilisateurs externes et reverse l\'énergie au client chaque mois.\n\n• Oui : « Inclus » dans le devis, + 100 € HTVA pour l\'activation, une seule fois par offre, sans marge ajoutée.\n• Non : « Option · non inclus » dans le devis.\n\nL\'abonnement (7,50 € HTVA / mois / borne) n\'est pas compté dans le total.'],
     chargeCable: ['Câble de recharge Type 2', 'Câble mobile entre la borne (prise Type 2) et le véhicule. Inutile pour une borne avec câble intégré.'],
     solarSm: ['Arrivée solaire (Smappee)', 'Mesure de la production de l\'onduleur pour que la borne Smappee recharge sur le solaire : Kit Infinity + capteurs (TI) sur l\'onduleur.'],
     vms: ['VMS', 'Coffret pour un nouveau compteur dédié aux bornes, placé par le GRD (Sibelga, ORES…). Des frais d\'étude du GRD s\'ajoutent.'],
@@ -3985,7 +4019,7 @@ window.WG_INFRA_PH={cover:'data:image/jpeg;base64,/9j/4AAQSkZJRgABAQEAYABgAAD/2w
     tdCal: ['Calibre du général du TD', 'Auto : calculé à partir du courant des bornes. On peut choisir un calibre plus petit (« ricrac ») : les bornes partageront alors la puissance quand elles chargent toutes en même temps.'],
     elecWork: ['Travail électrique compliqué', 'Domestique uniquement : ajoute 1 jour d\'équipe (accès difficile, tableau à refaire…).'],
     certif: ['Certification électrique', 'Contrôle RGIE de l\'installation par un organisme agréé.'],
-    earth: ['Conformité de la terre', 'Forfait 400 € pour 3 piquets maximum, + 60 € par piquet supplémentaire. Ce message est repris dans le devis.'],
+    earth: ['Conformité de la terre', 'Forfait 400 € HTVA pour 3 piquets maximum, + 60 € par piquet supplémentaire : prix client, sans marge ajoutée. Ce message est repris dans le devis.\n\nLes offres où la terre était déjà chiffrée gardent leur ancien prix.'],
     trip: ['Déplacement', '0,50 € par km aller-retour depuis Zaventem. Le bouton calcule les km depuis l\'adresse du chantier (OpenStreetMap). Sans km : forfait 50 €.'],
     poles: ['Poteaux extérieurs', 'Choisissez « Poteau simple » ou « Poteau double » pour chaque borne. Un poteau double porte 2 bornes de la même marque : choisissez « Poteau double » pour les 2 bornes. Un socle par poteau, une plaque arrière par borne. Main d\'œuvre : 4 h par poteau simple, 5 h par double.'],
     protFuture: ['Protections pour futures bornes', 'Disjoncteurs (et différentiels pour Easee / Zaptec) ajoutés dès maintenant dans le TD. Un message indique si le disjoncteur général suffit pour toutes les bornes.'],
