@@ -2633,7 +2633,7 @@ window.WG_INFRA_PH={cover:'data:image/jpeg;base64,/9j/4AAQSkZJRgABAQEAYABgAAD/2w
   }
   // ---------- Textes du devis en 3 langues (FR / NL / EN) ----------
   const DV_ORIGIN = { Smappee: ['Belgique', 'België', 'Belgium'], Alfen: ['Pays-Bas', 'Nederland', 'the Netherlands'], Easee: ['Norvège', 'Noorwegen', 'Norway'], Zaptec: ['Norvège', 'Noorwegen', 'Norway'] };
-  // Textes génériques par marque : aucune option (load balancing, solaire) n'y est promise ; voir DV_DYN pour ce qui est vraiment inclus
+  // Textes génériques par marque : aucune option (load balancing, solaire) n'y est promise ; voir DV_DYN pour la phrase commune
   const DV_BTXT = {
     fr: {
       Smappee: { intro: 'Nous avons choisi Smappee, concepteur belge de bornes connectées et évolutives, adaptées aussi bien à une maison qu\'à une entreprise.',
@@ -2666,20 +2666,14 @@ window.WG_INFRA_PH={cover:'data:image/jpeg;base64,/9j/4AAQSkZJRgABAQEAYABgAAD/2w
         app: ['Control and follow your sessions from the Zaptec app'] },
     },
   };
-  // Load balancing et solaire : phrases ajoutées selon ce qui est inclus dans l'offre
+  // Load balancing et solaire : même phrase générique pour toutes les bornes ; seul le tableau « Votre installation » dit ce qui est inclus
   const DV_DYN = {
-    fr: { on: 'Le load balancing, inclus dans cette offre, répartit la puissance disponible entre la recharge et les autres appareils de votre bâtiment.', off: 'La gestion dynamique de la puissance (load balancing) est disponible en option et n\'est pas incluse dans cette offre.',
-      sol: 'La recharge sur votre production solaire est prévue, selon la compatibilité du réseau électrique et de l\'installation.',
-      fOn: 'Gestion dynamique de la puissance (load balancing) incluse', fOff: 'Gestion dynamique de la puissance (load balancing) : option, non incluse', fBor: 'Gestion dynamique de la puissance : selon l\'infrastructure du parking',
-      aLb: 'Répartition de la puissance et protection contre les surcharges grâce au load balancing', aSol: 'Recharge sur votre production solaire, selon la compatibilité du réseau électrique', pil: 'Recharge programmée et suivi de vos consommations depuis l\'application.', byEms: ' (assuré par l\'EMS)' },
-    nl: { on: 'De load balancing, inbegrepen in deze offerte, verdeelt het beschikbare vermogen tussen het laden en de andere toestellen in uw gebouw.', off: 'Dynamisch vermogensbeheer (load balancing) is beschikbaar als optie en is niet inbegrepen in deze offerte.',
-      sol: 'Laden op uw zonne-energie is voorzien, afhankelijk van de compatibiliteit van het elektriciteitsnet en de installatie.',
-      fOn: 'Dynamisch vermogensbeheer (load balancing) inbegrepen', fOff: 'Dynamisch vermogensbeheer (load balancing): optie, niet inbegrepen', fBor: 'Dynamisch vermogensbeheer: afhankelijk van de infrastructuur van de parking',
-      aLb: 'Verdeling van het vermogen en bescherming tegen overbelasting dankzij load balancing', aSol: 'Laden op uw zonne-energie, afhankelijk van de compatibiliteit van het elektriciteitsnet', pil: 'Gepland laden en opvolging van uw verbruik via de app.', byEms: ' (via het EMS)' },
-    en: { on: 'Load balancing, included in this offer, shares the available power between charging and the other appliances in your building.', off: 'Dynamic power management (load balancing) is available as an option and is not included in this offer.',
-      sol: 'Charging on your solar production is planned, subject to the compatibility of the electrical network and the installation.',
-      fOn: 'Dynamic power management (load balancing) included', fOff: 'Dynamic power management (load balancing): option, not included', fBor: 'Dynamic power management: depends on the car park infrastructure',
-      aLb: 'Power sharing and overload protection thanks to load balancing', aSol: 'Charging on your solar production, subject to the compatibility of the electrical network', pil: 'Scheduled charging and consumption tracking from the app.', byEms: ' (provided by the EMS)' },
+    fr: { gen: 'La gestion dynamique de la puissance et la recharge solaire sont possibles, selon la configuration du site et la compatibilité avec le réseau électrique.',
+      feat: 'Gestion dynamique et recharge solaire possibles, selon le site et le réseau électrique', pil: 'Recharge programmée et suivi de vos consommations depuis l\'application.', byEms: ' (assuré par l\'EMS)' },
+    nl: { gen: 'Dynamisch vermogensbeheer en laden op zonne-energie zijn mogelijk, afhankelijk van de configuratie van de site en de compatibiliteit met het elektriciteitsnet.',
+      feat: 'Dynamisch vermogensbeheer en laden op zonne-energie mogelijk, afhankelijk van de site en het elektriciteitsnet', pil: 'Gepland laden en opvolging van uw verbruik via de app.', byEms: ' (via het EMS)' },
+    en: { gen: 'Dynamic power management and solar charging are possible, depending on the site configuration and compatibility with the electrical network.',
+      feat: 'Dynamic power management and solar charging possible, depending on the site and electrical network', pil: 'Scheduled charging and consumption tracking from the app.', byEms: ' (provided by the EMS)' },
   };
   // Connexions selon les fiches techniques des fabricants [FR/EN, NL]
   const DV_CON = { Smappee: ['Ethernet, 4G', 'Ethernet, 4G'], Alfen: ['Ethernet, 4G', 'Ethernet, 4G'], Easee: ['Wi-Fi, Bluetooth, 4G', 'Wifi, Bluetooth, 4G'], Zaptec: ['Wi-Fi, Bluetooth, 4G', 'Wifi, Bluetooth, 4G'] };
@@ -2691,7 +2685,7 @@ window.WG_INFRA_PH={cover:'data:image/jpeg;base64,/9j/4AAQSkZJRgABAQEAYABgAAD/2w
       h1: 'La recharge, simplement bien faite.', h1s: 'Des bornes intelligentes, installées par nos équipes, pensées pour durer.',
       pil: [['Intelligence', 'Recharge programmée, gestion de l\'énergie et partage dynamique de la puissance disponible.'], ['Facilité', 'Des chargeurs compacts et intuitifs, utilisables par tous dès le premier jour.'], ['Rapidité', 'Une installation rapide et soignée pour des recharges économiques au quotidien.'], ['Connexion', 'Des bornes connectées : gérez et surveillez-les depuis l\'application, avec une connexion internet sur site.']],
       brief: 'Votre projet en bref', stB: n => `borne${n > 1 ? 's' : ''} de recharge`, stP: n => `point${n > 1 ? 's' : ''} de charge`, stK: 'puissance par point',
-      prod: '02 — Nos produits', prodSub: (q, o) => `${q} borne${q > 1 ? 's' : ''}${o ? ' · conçue en ' + o : ''}`,
+      prod: '02 — Nos produits', prodSub: (q, o) => `${q} borne${q > 1 ? 's' : ''}${o ? ' · conçue ' + (/^Pays-Bas/.test(o) ? 'aux ' : 'en ') + o : ''}`,
       kw: { mono36: '3,7 kW (monophasé)', mono74: '7,4 kW (monophasé)', tri11: '11 kW (triphasé)' },
       f: { comp: 'Compatible avec tous les véhicules électriques et hybrides rechargeables', p2: '2 points de charge simultanés', p1: '1 point de charge', cab: 'Câble de recharge Type 2 intégré', sock: 'Prise Type 2 (câble du véhicule)', pow: 'Puissance : ', per: ' par point', dyn: 'Gestion dynamique et intelligente de la puissance', rfid: 'Contrôle d\'accès par badge RFID', con: 'Connectivité : ', base: 'Borne sur pied, fixation au sol', fix: 'Fixation ', ped: 'sur pied', wall: 'murale (pied en option)', scr: 'Écran couleur pour suivre la recharge', app: a => 'Pilotage via l\'application ' + a },
       appH: a => 'Application ' + a,
@@ -2789,12 +2783,9 @@ window.WG_INFRA_PH={cover:'data:image/jpeg;base64,/9j/4AAQSkZJRgABAQEAYABgAAD/2w
     const models = INF ? [] : dd.models, n = INF ? 0 : dd.n, brands = INF ? [] : dd.brands;
     $('#dv-part').classList.toggle('hidden', !two);
     const cliP = BOR ? (c.r.clients || []).filter(x => x.qty > 0).map(x => { const m = (S.calc.cliMult || {})[x.name]; return { name: x.name.replace(/\s*\(retirée le [^)]*\)/i, '').replace(/ — sur poteau double$/, { fr: ' — sur poteau double', nl: ' — op dubbele sokkel', en: ' — on double pedestal' }[lang]).replace(/ — sur poteau$/, { fr: ' — sur poteau', nl: ' — op sokkel', en: ' — on pedestal' }[lang]), raw: x, qty: x.qty, eu: x.qty * x.during * (m != null ? m : (num(S.calc.mult) || 1.5)) }; }) : [];
-    // Options réellement chiffrées dans l'offre : les textes ne promettent jamais une option non incluse
+    // Load balancing réellement chiffré dans l'offre (EMS compris)
     const emsOn = !BOR && !!(dd.infra ? S.infraEms : S.ems), lbOn = !BOR && (emsOn || !!S.lb);
-    const solOn = b => lbOn && !dd.infra && (b === 'Smappee' && !emsOn ? !!(S.solar && S.solar.on && num(S.solar.kva) > 0) : !!S.solarExcess);
-    const DX = DV_DYN[lang], dynTxt = BOR ? DX.fBor : lbOn ? DX.fOn : DX.fOff;
-    const introOf = b => [(BT[b] || BT.Smappee).intro, BOR ? '' : lbOn ? DX.on : DX.off, solOn(b) ? DX.sol : ''].filter(Boolean).join(' ');
-    const appOf = b => ((BT[b] || {}).app || []).concat(lbOn ? [DX.aLb] : [], solOn(b) ? [DX.aSol] : []);
+    const DX = DV_DYN[lang], introOf = b => (BT[b] || BT.Smappee).intro + ' ' + DX.gen, appOf = b => (BT[b] || {}).app || [];
     const LG = window.WG_LOGOS || {}, logo = b => LG[String(b).toLowerCase()];
     const B = DV_BRAND[brands[0]] || DV_BRAND.Smappee;
     const date = (D.date || new Date().toISOString().slice(0, 10)).split('-').reverse().join('/');
@@ -2895,7 +2886,7 @@ window.WG_INFRA_PH={cover:'data:image/jpeg;base64,/9j/4AAQSkZJRgABAQEAYABgAAD/2w
       const m = g.m, br = DV_BRAND[m.brand] || {}, bt = BT[m.brand] || {}, ph = PHOTOS[m.id] || [], F = T.f;
       const cable = /cable|câble/i.test(m.name) && !/excl/i.test(m.name);
       const feats = [F.comp, (m.points > 1 ? F.p2 : F.p1), (cable ? F.cab : F.sock),
-        F.pow + [...g.conns].map(k => T.kw[k] || k).join(' / ') + (m.points > 1 ? F.per : ''), dynTxt, F.rfid,
+        F.pow + [...g.conns].map(k => T.kw[k] || k).join(' / ') + (m.points > 1 ? F.per : ''), DX.feat, F.rfid,
         ...(DV_CON[m.brand] ? [F.con + DV_CON[m.brand][lang === 'nl' ? 1 : 0]] : []),
         (m.base ? F.base : F.fix + ([...g.mounts].some(onPole) ? F.ped : F.wall)),
         ...(m.brand === 'Alfen' ? [F.scr] : []), F.app(br.app || m.brand)];
