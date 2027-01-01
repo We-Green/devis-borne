@@ -456,6 +456,58 @@
   }
 </style>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<script src="https://accounts.google.com/gsi/client" async defer></script>
+<!-- Import Odoo : la fonction serveur n'accepte que les comptes Google We Green (jeton vérifié côté serveur). -->
+<script>
+(function () {
+  var CLIENT = "765677431332-2leuvo90bvhnmid77hml6cj230av8eao.apps.googleusercontent.com", KEY = "wge_google_jeton", pending = null;
+  function alive(t) {
+    try { return JSON.parse(atob(t.split(".")[1].replace(/-/g, "+").replace(/_/g, "/"))).exp * 1000 > Date.now() + 60000; } catch (e) { return false; }
+  }
+  function keep(t) { try { localStorage.setItem(KEY, t); } catch (e) {} }
+  function forget() { try { localStorage.removeItem(KEY); } catch (e) {} }
+  function read() { var t = null; try { t = localStorage.getItem(KEY); } catch (e) {} return t && alive(t) ? t : null; }
+  function ask() {
+    if (pending) return pending;
+    pending = new Promise(function (ok, ko) {
+      var back = document.createElement("div");
+      back.setAttribute("role", "dialog"); back.setAttribute("aria-modal", "true"); back.setAttribute("aria-labelledby", "wge-odoo-titre");
+      back.style.cssText = "position:fixed;inset:0;z-index:2147483000;display:flex;align-items:center;justify-content:center;padding:16px;background:rgba(0,0,0,.45);font-family:inherit";
+      back.innerHTML = '<div style="background:#fff;color:#1a1a1a;border-radius:16px;padding:24px;max-width:340px;width:100%;box-sizing:border-box;text-align:center;box-shadow:0 8px 40px rgba(0,0,0,.2)">' +
+        '<div id="wge-odoo-titre" style="font-weight:700;font-size:17px;margin-bottom:8px">Confirmez votre compte</div>' +
+        '<div style="font-size:14px;line-height:1.5;color:#555;margin-bottom:16px">Les données clients d’Odoo sont réservées aux comptes Google We Green et We Cover.</div>' +
+        '<div data-g style="display:flex;justify-content:center;min-height:44px"></div>' +
+        '<button type="button" data-x style="margin-top:12px;min-height:44px;padding:0 16px;border:0;background:none;color:#555;font:inherit;font-size:14px;cursor:pointer">Annuler</button></div>';
+      var tries = 0;
+      function end(f, v) { pending = null; document.removeEventListener("keydown", esc); back.remove(); f(v); }
+      function cancel() { end(ko, new Error("Connexion Google annulée.")); }
+      function esc(e) { if (e.key === "Escape") cancel(); }
+      back.querySelector("[data-x]").onclick = cancel; document.addEventListener("keydown", esc);
+      document.body.appendChild(back);
+      (function start() {
+        if (!back.isConnected) return;
+        if (!(window.google && google.accounts && google.accounts.id)) {
+          if (++tries > 50) return end(ko, new Error("Connexion Google indisponible. Vérifiez votre réseau."));
+          return setTimeout(start, 200);
+        }
+        google.accounts.id.initialize({ client_id: CLIENT, auto_select: true, callback: function (r) { keep(r.credential); end(ok, r.credential); } });
+        google.accounts.id.renderButton(back.querySelector("[data-g]"), { theme: "outline", size: "large", text: "signin_with", shape: "rectangular", width: 280, locale: "fr" });
+      })();
+    });
+    return pending;
+  }
+  window.wgeOdooKeep = keep; window.wgeOdooForget = forget;
+  /** Appel de la fonction Odoo. `prompt` : propose la connexion Google si besoin ; sinon l'appel est abandonné sans rien afficher. */
+  window.wgeOdooFetch = async function (url, apikey, body, prompt) {
+    function send(t) { return fetch(url, { method: "POST", headers: { apikey: apikey, Authorization: "Bearer " + t, "Content-Type": "application/json" }, body: JSON.stringify(body) }); }
+    var t = read();
+    if (!t) { if (!prompt) throw new Error("Connexion Google requise."); t = await ask(); }
+    var r = await send(t);
+    if (r.status === 401) { forget(); if (prompt) r = await send(await ask()); }
+    return r;
+  };
+})();
+</script>
 </head>
 <body>
 
@@ -4185,8 +4237,8 @@ window.WG_INFRA_PH={cover:'data:image/jpeg;base64,/9j/4AAQSkZJRgABAQEAYABgAAD/2w
     if (!ref) { msg.textContent = 'Indiquez la référence Odoo (ex. S05041).'; $('#odoo-ref').focus(); return; }
     b.disabled = true; msg.textContent = '⏳ Import…';
     try {
-      const res = await fetch(BEN_URL + '/functions/v1/fetch-odoo-order', { method: 'POST', headers: { apikey: BEN_KEY, Authorization: 'Bearer ' + BEN_KEY, 'Content-Type': 'application/json' }, body: JSON.stringify({ ref, entity: S.odoo.entity }) });
-      if (!res.ok) throw new Error(res.status === 404 ? 'fonction Odoo introuvable' : res.status === 401 || res.status === 403 ? 'accès Odoo refusé' : 'erreur ' + res.status);
+      const res = await window.wgeOdooFetch(BEN_URL + '/functions/v1/fetch-odoo-order', BEN_KEY, { ref, entity: S.odoo.entity }, true);
+      if (!res.ok) throw new Error(res.status === 404 ? 'fonction Odoo introuvable' : res.status === 401 || res.status === 403 ? 'accès réservé aux comptes Google We Green et We Cover' : 'erreur ' + res.status);
       const out = await res.json();
       if (!out || out.ok === false) throw new Error(out && out.error === 'not_found' ? `commande ${ref} introuvable dans Odoo` : (out && out.error) || 'réponse invalide');
       const r = out.order || out, c = r.client || {}, done = [];
